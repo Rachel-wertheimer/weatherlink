@@ -8,6 +8,7 @@
 import ExcelJS from 'exceljs';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
+import { sendReportEmail } from './notify.js';
 
 const FILE = path.resolve(process.env.FORUM_XLSX || 'data/forum.xlsx');
 const CATEGORIES = ['reports', 'forecast', 'gear', 'general'];
@@ -192,11 +193,25 @@ async function reply(b) {
   return { ok: true };
 }
 
-async function report(b) {
+const lastReport = new Map();
+async function report(b, origin) {
   if (!['post', 'thread'].includes(b.type)) throw new Error('בקשה לא תקינה');
+  const key = String(b.client || '').slice(0, 40);
+  if (Date.now() - (lastReport.get(key) || 0) < 10_000) throw new Error('הדיווח כבר נשלח, תודה!');
+  lastReport.set(key, Date.now());
+
   const wb = await open();
-  wb.getWorksheet('Reports').addRow([new Date(), b.type, String(b.targetId).slice(0, 40), String(b.client || '').slice(0, 40), false]);
+  const targetId = String(b.targetId).slice(0, 40);
+  wb.getWorksheet('Reports').addRow([new Date(), b.type, targetId, key, false]);
   await save(wb);
+
+  // שליפת התוכן המדווח לצורך המייל
+  const post = b.type === 'post' ? readSheet(wb, 'Posts').find((p) => String(p.id) === targetId) : null;
+  const threadId = post ? post.threadId : targetId;
+  const thread = readSheet(wb, 'Threads').find((t) => String(t.id) === String(threadId));
+  const link = `${process.env.SITE_URL || origin}/forum.html#/t/${encodeURIComponent(threadId)}`;
+  // המייל נשלח ברקע – כשל במייל לא מכשיל את הדיווח
+  sendReportEmail({ type: b.type, thread, post, link }).catch((e) => console.error('report email failed:', e.message));
   return { ok: true };
 }
 
@@ -224,7 +239,11 @@ export default async function handler(req, res) {
     if (req.method === 'POST') {
       const b = await readBody(req);
       if (b.website) return res.status(200).json({ ok: true }); // מלכודת ספאם
-      if (b.action === 'report') return res.status(200).json(await serial(() => report(b)));
+      if (b.action === 'report') {
+        const proto = String(req.headers['x-forwarded-proto'] || 'http').split(',')[0];
+        const origin = `${proto}://${req.headers['x-forwarded-host'] || req.headers.host}`;
+        return res.status(200).json(await serial(() => report(b, origin)));
+      }
       rateLimit(b.client);
       if (b.action === 'newThread') return res.status(200).json(await serial(() => newThread(b)));
       if (b.action === 'reply') return res.status(200).json(await serial(() => reply(b)));

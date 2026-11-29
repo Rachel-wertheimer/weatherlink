@@ -1,0 +1,26 @@
+# Render Blueprint – הקמה בלחיצה: Render → New → Blueprint → בוחרים את הריפו
+services:
+  - type: web
+    name: weatherlink-il
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: NODE_ENV
+        value: production
+      # מילוי ידני בממשק של Render (sync: false = לא נשמר בגיט)
+      - key: WEATHERLINK_API_KEY
+        sync: false
+      - key: WEATHERLINK_API_SECRET
+        sync: false
+      - key: WEATHERLINK_STATION_ID
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: REPORT_EMAIL
+        sync: false

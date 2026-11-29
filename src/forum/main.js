@@ -341,8 +341,8 @@ view.addEventListener('click', async (e) => {
   try {
     await api.report({ type: b.dataset.report, targetId: b.dataset.id });
     toast('תודה! הדיווח נשלח למנהל');
-  } catch {
-    toast('הדיווח לא נשלח, נסו שוב');
+  } catch (err) {
+    toast(err.message || 'הדיווח לא נשלח, נסו שוב');
   }
 });
 

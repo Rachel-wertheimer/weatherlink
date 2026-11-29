@@ -18,6 +18,8 @@ const PAGE_SIZE = 15;
 const REPLY_PAGE_SIZE = 20;
 const RATE_LIMIT_SECONDS = 30;   // זמן מינימלי בין הודעות מאותו דפדפן
 const CACHE_SECONDS = 60;
+const REPORT_EMAIL = '';  // לאן לשלוח מייל על כל דיווח (ריק = בלי מייל)
+const SITE_URL = '';      // כתובת האתר לקישור במייל, למשל https://weatherlink-il.onrender.com
 
 const SHEETS = {
   Threads: ['id', 'createdAt', 'lastActivity', 'category', 'title', 'author', 'body', 'replies', 'status', 'pinned'],
@@ -149,7 +151,28 @@ function reply(b) {
 
 function report(b) {
   if (['post', 'thread'].indexOf(b.type) === -1) throw new Error('בקשה לא תקינה');
-  sheet('Reports').appendRow([new Date(), b.type, String(b.targetId).slice(0, 40), String(b.client || '').slice(0, 40), false]);
+  const targetId = String(b.targetId).slice(0, 40);
+  sheet('Reports').appendRow([new Date(), b.type, targetId, String(b.client || '').slice(0, 40), false]);
+  if (REPORT_EMAIL) {
+    try {
+      const post = b.type === 'post' ? readAll('Posts').find((p) => String(p.id) === targetId) : null;
+      const threadId = post ? String(post.threadId) : targetId;
+      const thread = readAll('Threads').find((t) => String(t.id) === threadId);
+      const target = post || thread;
+      const what = b.type === 'post' ? 'תגובה' : 'דיון';
+      MailApp.sendEmail({
+        to: REPORT_EMAIL,
+        subject: '🚩 דיווח על ' + what + ' בפורום' + (thread ? ' – ' + String(thread.title).slice(0, 60) : ''),
+        body: 'התקבל דיווח על ' + what + '.\n\n' +
+          (thread ? 'דיון: ' + thread.title + '\n' : '') +
+          (target ? 'נכתב על ידי: ' + target.author + '\n\n' + String(target.body).slice(0, 1500) + '\n\n' : '') +
+          (SITE_URL ? 'קישור: ' + SITE_URL + '/forum.html#/t/' + encodeURIComponent(threadId) + '\n' : '') +
+          'להסתרה: בגיליון משנים את status ל-hidden.',
+      });
+    } catch (err) {
+      console.error('report email failed', err);
+    }
+  }
   return { ok: true };
 }
 

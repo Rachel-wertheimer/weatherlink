@@ -41,6 +41,10 @@ npm run dev        # http://localhost:5173  (מצב דמו כשאין מפתחו
 > הקישור מסוג `weatherlink.com/bulletin/...` הוא דף תצוגה, ואי אפשר לשלוף ממנו נתונים. צריך את ה-API v2.
 > גרפי ה-24 שעות משתמשים ב-endpoint `/historic`. ה-endpoint הזה זמין במנוי **WeatherLink Pro** ומעלה. בלי המנוי האתר מציג רק את הנתונים הנוכחיים.
 
+## העלאה לאוויר (Render) – מומלץ
+
+מדריך מלא, כולל התראות מייל על דיווחים: [DEPLOY_RENDER.md](DEPLOY_RENDER.md).
+
 ## העלאה לאוויר (Vercel)
 
 1. מייבאים את הריפו ב-[vercel.com/new](https://vercel.com/new). Vercel מזהה את Vite ואת התיקייה `api/` אוטומטית.
@@ -55,6 +59,9 @@ npm run dev        # http://localhost:5173  (מצב דמו כשאין מפתחו
 index.html            דף ראשי
 forum.html            פורום
 api/forum.js          שרת הפורום המקומי (שמירה ל-Excel)
+api/notify.js         מייל למנהל על כל דיווח (Resend)
+server.js             שרת הפקה (Render): מגיש את dist/ ומריץ את api/
+render.yaml           הגדרות Render בלחיצה
 google-apps-script/   קוד השרת של הפורום (Google Sheets)
 src/forum/            ממשק הפורום ושכבת הנתונים
 src/shell.js          רכיבים משותפים (מצב כהה, אייקונים, נגישות)
