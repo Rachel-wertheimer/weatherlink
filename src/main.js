@@ -193,18 +193,38 @@ async function renderForumTeaser() {
   }
 }
 
-async function refresh(announce = false) {
-  const btn = $('refresh');
-  btn.disabled = true;
-  btn.textContent = 'מרענן…';
+async function refresh() {
   render(await getData());
-  btn.disabled = false;
-  btn.textContent = 'רענון';
-  $('updated').setAttribute('aria-live', announce ? 'polite' : 'off');
+}
+
+// ===== תחזית שהמנהל כתב =====
+const FC_LABEL = { sun: 'בהיר', cloud: 'מעונן חלקית', overcast: 'מעונן', rain: 'גשום', storm: 'סוער' };
+const WEEKDAY = new Intl.DateTimeFormat('he-IL', { weekday: 'long', timeZone: 'UTC' });
+async function renderForecast() {
+  try {
+    const { forecast: fc } = await (await fetch('/api/forecast', { cache: 'no-store' })).json();
+    if (!fc || (!fc.headline && !fc.days?.length)) return;
+    $('forecast').hidden = false;
+    $('forecast-headline').textContent = fc.headline || '';
+    $('forecast-headline').hidden = !fc.headline;
+    $('forecast-updated').textContent = fc.updatedAt ? `עודכן: ${f.dateTime(fc.updatedAt)}` : '';
+    $('forecast-days').innerHTML = (fc.days || []).map((d) => {
+      const date = new Date(`${d.date}T12:00:00Z`);
+      const [y, m, dd] = d.date.split('-');
+      return `<li class="metric tone-wind text-center">
+        <p class="font-display text-lg font-bold">${WEEKDAY.format(date)}</p>
+        <p class="text-sm text-ink-muted">${dd}.${m}.${y}</p>
+        <div class="mx-auto mbs-2 h-20 w-20 rounded-2xl p-1" style="background:linear-gradient(135deg,#1e3a8a,#4338ca)">${heroArt(d.icon)}</div>
+        <p class="mbs-2 font-bold">${FC_LABEL[d.icon] || ''}</p>
+        <p class="num font-display text-2xl font-bold"><span class="sr-only">מקסימום </span>${d.max ?? '–'}° <span class="text-base font-medium text-ink-muted"><span aria-hidden="true">/</span><span class="sr-only">מינימום </span>${d.min ?? '–'}°</span></p>
+        ${d.text ? `<p class="mbs-1 text-sm text-ink-muted" dir="auto">${esc(d.text)}</p>` : ''}
+      </li>`;
+    }).join('');
+  } catch { /* אין שרת – בלי תחזית */ }
 }
 
 initShell({ onThemeChange: () => renderCharts(lastHist) });
-$('refresh').addEventListener('click', () => refresh(true));
 refresh();
+renderForecast();
 renderForumTeaser();
 setInterval(() => document.visibilityState === 'visible' && refresh(), REFRESH_MS);

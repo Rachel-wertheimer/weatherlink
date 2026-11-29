@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>ניהול – מזג האוויר עכשיו</title>
+  <meta name="theme-color" content="#4338ca">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var p = JSON.parse(localStorage.getItem('a11y-prefs') || '{}');
+        var t = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = t;
+        Object.keys(p).forEach(function (k) { if (p[k]) document.documentElement.classList.add(k); });
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body class="min-h-screen text-ink">
+  <a href="#main-content" class="skip-link">דלג לתוכן הראשי</a>
+  <header class="site-header" id="site-header" data-page="admin"></header>
+
+  <main id="main-content" tabindex="-1">
+    <section aria-labelledby="admin-title" class="sky" data-sky="night">
+      <div class="stars"></div>
+      <div class="mx-auto max-w-6xl px-4 py-8">
+        <h1 id="admin-title" class="text-3xl font-extrabold">ניהול האתר</h1>
+        <p class="mbs-1 text-white/90">פורום, תחזית ורשימת תפוצה – הכול במקום אחד.</p>
+        <ul id="stats" class="mbs-5 grid grid-cols-2 gap-3 sm:grid-cols-5" aria-label="סיכום"></ul>
+      </div>
+    </section>
+
+    <div class="mx-auto max-w-6xl px-4 py-8">
+      <div id="gate" class="card text-center" hidden></div>
+
+      <div id="app" hidden>
+        <div role="tablist" aria-label="אזורי ניהול" class="flex flex-wrap gap-2">
+          <button type="button" role="tab" id="t-forum" aria-controls="p-forum" class="btn btn-ghost aria-selected:bg-[var(--ink)] aria-selected:text-[var(--surface)]">💬 פורום</button>
+          <button type="button" role="tab" id="t-forecast" aria-controls="p-forecast" class="btn btn-ghost aria-selected:bg-[var(--ink)] aria-selected:text-[var(--surface)]">🌤️ תחזית</button>
+          <button type="button" role="tab" id="t-mail" aria-controls="p-mail" class="btn btn-ghost aria-selected:bg-[var(--ink)] aria-selected:text-[var(--surface)]">✉️ רשימת תפוצה</button>
+        </div>
+
+        <!-- ===== פורום ===== -->
+        <section id="p-forum" role="tabpanel" aria-labelledby="t-forum" class="mbs-6" tabindex="0">
+          <h2 class="text-2xl font-bold">דיווחים</h2>
+          <ul id="reports" class="mbs-3 space-y-3"></ul>
+
+          <h2 class="mbs-10 text-2xl font-bold">כל הדיונים</h2>
+          <div class="mbs-3 flex flex-wrap gap-2">
+            <label for="th-q" class="sr-only">חיפוש דיון</label>
+            <input id="th-q" type="search" class="field max-w-xs" placeholder="חיפוש לפי כותרת או כותב…">
+            <label for="th-status" class="sr-only">סינון לפי מצב</label>
+            <select id="th-status" class="field w-auto">
+              <option value="">כל המצבים</option>
+              <option value="visible">מוצג</option>
+              <option value="hidden">מוסתר</option>
+              <option value="locked">נעול</option>
+            </select>
+          </div>
+          <div class="card mbs-3 overflow-x-auto p-0">
+            <table class="w-full text-sm">
+              <caption class="sr-only">רשימת הדיונים בפורום</caption>
+              <thead><tr class="text-ink-muted">
+                <th scope="col" class="p-3 text-start">דיון</th>
+                <th scope="col" class="p-3 text-start">תגובות</th>
+                <th scope="col" class="p-3 text-start">פעילות אחרונה</th>
+                <th scope="col" class="p-3 text-start">מצב</th>
+                <th scope="col" class="p-3 text-start">נעוץ</th>
+                <th scope="col" class="p-3 text-start"><span class="sr-only">פעולות</span></th>
+              </tr></thead>
+              <tbody id="threads"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ===== תחזית ===== -->
+        <section id="p-forecast" role="tabpanel" aria-labelledby="t-forecast" class="mbs-6" tabindex="0" hidden>
+          <form id="fc-form" class="card space-y-5" novalidate>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-2xl font-bold">עדכון התחזית</h2>
+              <a href="/#forecast" class="text-accent underline" target="_blank" rel="noopener">צפייה בדף הבית <span class="sr-only">(בלשונית חדשה)</span></a>
+            </div>
+            <div>
+              <label for="fc-headline" class="mbe-1 block font-medium">סקירה כללית</label>
+              <textarea id="fc-headline" rows="3" maxlength="600" class="field leading-hebrew" placeholder="למשל: מזג אוויר חורפי. גשם מקומי בצפון ובמרכז, התחממות לקראת סוף השבוע."></textarea>
+            </div>
+            <fieldset>
+              <legend class="font-medium">ימים</legend>
+              <div id="fc-days" class="mbs-2 space-y-3"></div>
+              <div class="mbs-3 flex flex-wrap gap-2">
+                <button type="button" id="fc-add" class="btn btn-ghost">+ הוספת יום</button>
+                <button type="button" id="fc-fill" class="btn btn-ghost">מילוי 5 ימים מהיום</button>
+              </div>
+            </fieldset>
+            <p id="fc-status" role="status" class="font-medium"></p>
+            <div class="flex flex-wrap gap-2">
+              <button type="submit" class="btn btn-primary">שמירה ופרסום</button>
+              <button type="button" id="fc-clear" class="btn btn-ghost">הסרת התחזית מהאתר</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- ===== רשימת תפוצה ===== -->
+        <section id="p-mail" role="tabpanel" aria-labelledby="t-mail" class="mbs-6" tabindex="0" hidden>
+          <div id="mail-warning" class="card mbe-4 border-amber-400" hidden></div>
+          <form id="mail-form" class="card space-y-4" novalidate>
+            <h2 class="text-2xl font-bold">שליחת מייל לרשומים</h2>
+            <div>
+              <label for="m-subject" class="mbe-1 block font-medium">נושא</label>
+              <input id="m-subject" class="field" maxlength="150" required>
+            </div>
+            <div>
+              <label for="m-body" class="mbe-1 block font-medium">תוכן ההודעה</label>
+              <textarea id="m-body" rows="8" class="field leading-hebrew" maxlength="20000" aria-describedby="m-body-hint" required></textarea>
+              <p id="m-body-hint" class="mbs-1 text-sm text-ink-muted">שורה ריקה = פסקה חדשה. קישורים (https://…) הופכים ללחיצים. בתחתית כל מייל מתווסף אוטומטית קישור להסרה מהרשימה.</p>
+            </div>
+            <p id="m-status" role="status" class="font-medium"></p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="m-test" class="btn btn-ghost">שליחת בדיקה אליי</button>
+              <button type="submit" id="m-send" class="btn btn-primary">שליחה לכל הרשומים</button>
+            </div>
+          </form>
+
+          <h2 class="mbs-10 text-2xl font-bold">משתמשים רשומים</h2>
+          <div class="card mbs-3 overflow-x-auto p-0">
+            <table class="w-full text-sm">
+              <caption class="sr-only">משתמשים רשומים ומצב ההרשמה לרשימת התפוצה</caption>
+              <thead><tr class="text-ink-muted">
+                <th scope="col" class="p-3 text-start">שם</th><th scope="col" class="p-3 text-start">מייל</th>
+                <th scope="col" class="p-3 text-start">הצטרפות</th><th scope="col" class="p-3 text-start">רשימת תפוצה</th>
+              </tr></thead>
+              <tbody id="users"></tbody>
+            </table>
+          </div>
+
+          <h2 class="mbs-10 text-2xl font-bold">מיילים שנשלחו</h2>
+          <ul id="mailings" class="mbs-3 space-y-2"></ul>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div id="a11y-root"></div>
+  <script type="module" src="/src/admin.js"></script>
+</body>
+</html>

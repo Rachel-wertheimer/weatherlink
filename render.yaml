@@ -24,3 +24,14 @@ services:
         sync: false
       - key: REPORT_EMAIL
         sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      # אופציונלי – לשליחה לכל רשימת התפוצה (ראו DEPLOY_RENDER.md)
+      - key: MAIL_FROM
+        sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM_EMAIL
+        sync: false

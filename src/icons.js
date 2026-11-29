@@ -15,6 +15,9 @@ export const icons = {
   search: svg('<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>'),
   flag: svg('<path d="M4 22V4"/><path d="M4 4h13l-2 4 2 4H4"/>'),
   arrowBack: svg('<path d="M5 12h14M13 6l6 6-6 6"/>'), // "חזרה" ב-RTL מצביע ימינה
+  user: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
+  calendar: svg('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'),
+  mail: svg('<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/>'),
   moon: svg('<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'),
   sunSmall: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/>'),
 };
@@ -35,6 +38,8 @@ export function heroArt(kind) {
     moon,
     cloud: `<g transform="translate(-6 -10)">${sun}</g>${cloud(18, 46, 1, 0.95)}`,
     rain: `${cloud(10, 30, 1.15, 0.9)}${drops}`,
+    overcast: `${cloud(4, 26, 1.0, 0.75)}${cloud(22, 44, 1.05, 0.95)}`,
+    storm: `${cloud(10, 30, 1.15, 0.85)}<path d="M66 92 56 112h10l-6 16 18-24H66l6-12z" fill="#fde047"/>${drops}`,
   }[kind] || sun;
   return `<svg aria-hidden="true" viewBox="0 0 130 130" class="h-full w-full">${body}</svg>`;
 }

@@ -25,28 +25,7 @@
 <body class="min-h-screen text-ink">
   <a href="#main-content" class="skip-link">דלג לתוכן הראשי</a>
 
-  <header class="site-header">
-    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2.5">
-      <a href="/" class="flex items-center gap-2 font-display text-xl font-extrabold">
-        <img src="/favicon.svg" alt="" width="32" height="32">
-        <span>מזג האוויר <span class="text-accent">עכשיו</span></span>
-      </a>
-      <nav aria-label="ניווט ראשי" class="order-3 w-full overflow-x-auto md:order-none md:w-auto">
-        <ul class="flex gap-1 whitespace-nowrap text-sm">
-          <li><a class="nav-link inline-block" href="/">עכשיו</a></li>
-          <li><a class="nav-link inline-block" href="/#graphs">גרפים</a></li>
-          <li><a class="nav-link inline-block" href="/#rain">גשם</a></li>
-          <li><a class="nav-link inline-block" href="/forum.html" aria-current="page">פורום</a></li>
-          <li><a class="nav-link inline-block" href="/accessibility.html">הצהרת נגישות</a></li>
-        </ul>
-      </nav>
-      <div class="flex items-center gap-2 no-print">
-        <button id="theme-toggle" type="button" class="btn btn-ghost px-3 text-sm" aria-pressed="false">
-          <span id="theme-icon" class="inline-block h-5 w-5"></span><span>מצב כהה</span>
-        </button>
-      </div>
-    </div>
-  </header>
+  <header class="site-header" id="site-header" data-page="forum"></header>
 
   <main id="main-content" tabindex="-1">
     <section aria-labelledby="forum-title" class="sky" data-sky="dusk">

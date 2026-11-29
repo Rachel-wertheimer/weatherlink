@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>היסטוריה – מזג האוויר עכשיו</title>
+  <meta name="description" content="נתוני מזג האוויר מהתחנה בימים ובשבועות האחרונים: טמפרטורות, גשם, רוח ולחץ.">
+  <meta name="theme-color" content="#4338ca">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var p = JSON.parse(localStorage.getItem('a11y-prefs') || '{}');
+        var t = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = t;
+        Object.keys(p).forEach(function (k) { if (p[k]) document.documentElement.classList.add(k); });
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body class="min-h-screen text-ink">
+  <a href="#main-content" class="skip-link">דלג לתוכן הראשי</a>
+  <header class="site-header" id="site-header" data-page="history"></header>
+
+  <main id="main-content" tabindex="-1">
+    <section aria-labelledby="hist-title" class="sky" data-sky="day">
+      <div class="blob" style="width:20rem;height:20rem;background:#0e7490;inset-inline-start:-6rem;inset-block-end:-10rem"></div>
+      <div class="mx-auto max-w-6xl px-4 py-10">
+        <h1 id="hist-title" class="text-4xl font-extrabold">היסטוריית מזג האוויר</h1>
+        <p class="mbs-2 max-w-2xl text-white/90">מה היה בשבוע שעבר? כמה גשם ירד ביום מסוים? בוחרים שבוע או תאריך ורואים את כל הנתונים מהתחנה.</p>
+        <p id="hist-badge" hidden class="mbs-3 inline-block rounded-full bg-amber-300 px-3 py-1 text-xs font-bold text-slate-900">מצב דמו – נתונים לדוגמה</p>
+      </div>
+    </section>
+
+    <div class="mx-auto max-w-6xl px-4 py-8">
+      <!-- בקרים -->
+      <div class="card flex flex-wrap items-end justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="prev-week" class="btn btn-ghost">
+            <span aria-hidden="true">→</span> שבוע קודם
+          </button>
+          <button type="button" id="next-week" class="btn btn-ghost">
+            שבוע הבא <span aria-hidden="true">←</span>
+          </button>
+          <button type="button" id="this-week" class="btn btn-ghost">השבוע</button>
+        </div>
+        <form id="date-form" class="flex flex-wrap items-end gap-2">
+          <div>
+            <label for="date-in" class="mbe-1 block text-sm font-medium">מעבר לתאריך</label>
+            <input type="date" id="date-in" class="field w-auto" required>
+          </div>
+          <button type="submit" class="btn btn-primary">הצגה</button>
+        </form>
+      </div>
+
+      <!-- השבוע -->
+      <section aria-labelledby="week-title" class="mbs-8">
+        <h2 id="week-title" class="text-2xl font-bold">שבוע</h2>
+        <p id="week-status" class="sr-only" role="status" aria-live="polite"></p>
+        <ul id="week-days" class="mbs-4 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7"></ul>
+        <details class="mbs-4 card">
+          <summary class="cursor-pointer font-bold text-accent">סיכום השבוע כטבלה</summary>
+          <div class="mbs-3 overflow-x-auto"><table class="w-full text-start text-sm" id="week-table"></table></div>
+        </details>
+      </section>
+
+      <!-- היום הנבחר -->
+      <section aria-labelledby="day-title" class="mbs-10">
+        <h2 id="day-title" class="text-2xl font-bold" tabindex="-1">יום</h2>
+        <p id="day-error" class="card mbs-4" hidden></p>
+        <ul id="day-tiles" class="mbs-4 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6"></ul>
+        <div id="day-charts" class="mbs-5 grid gap-4 lg:grid-cols-2"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="border-bs border-line bg-surface">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-ink-muted">
+      <p>הנתונים מתחנת Davis פרטית דרך WeatherLink. הנתונים אינם רשמיים.</p>
+      <p class="flex gap-4"><a class="text-accent underline" href="/forum.html">פורום</a><a class="text-accent underline" href="/accessibility.html">הצהרת נגישות</a></p>
+    </div>
+  </footer>
+  <div id="a11y-root"></div>
+  <script type="module" src="/src/history.js"></script>
+</body>
+</html>

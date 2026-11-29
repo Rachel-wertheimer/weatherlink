@@ -25,8 +25,10 @@ export function mountA11yWidget(root) {
       </button>
       <div id="a11y-panel" hidden role="group" aria-labelledby="a11y-title"
         class="absolute inset-be-16 inset-s-0 w-72 rounded-xl border border-line bg-surface p-4 text-ink shadow-xl">
-        <h2 id="a11y-title" class="mbe-2 text-lg font-bold">העדפות תצוגה</h2>
+        <h2 id="a11y-title" class="mbe-2 text-lg font-bold">נגישות ותצוגה</h2>
         <ul class="space-y-1">
+          <li><button type="button" data-theme-toggle aria-pressed="${document.documentElement.dataset.theme === 'dark'}"
+              class="w-full rounded-md border border-line px-3 py-2 text-start aria-pressed:bg-primary-700 aria-pressed:text-white">🌙 מצב כהה</button></li>
           ${OPTIONS.map((o) => `<li><button type="button" data-cls="${o.cls}" aria-pressed="${!!prefs[o.cls]}"
               class="w-full rounded-md border border-line px-3 py-2 text-start aria-pressed:bg-primary-700 aria-pressed:text-white">${o.label}</button></li>`).join('')}
         </ul>
@@ -47,6 +49,15 @@ export function mountA11yWidget(root) {
   btn.addEventListener('click', () => setOpen(panel.hidden));
 
   panel.addEventListener('click', (e) => {
+    const tb = e.target.closest('[data-theme-toggle]');
+    if (tb) {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem('theme', next);
+      tb.setAttribute('aria-pressed', String(next === 'dark'));
+      window.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      return;
+    }
     const b = e.target.closest('[data-cls]');
     if (!b) return;
     const cls = b.dataset.cls;

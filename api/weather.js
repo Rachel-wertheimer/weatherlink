@@ -2,6 +2,8 @@
 // מושכת נתונים מ-WeatherLink API v2, ממירה ליחידות מטריות ומחזירה JSON אחיד לדפדפן.
 // המפתחות (API key + secret) נשארים כאן בצד השרת ולא נחשפים לגולש.
 
+import { summarize, israelDate, israelMidnight, addDays } from '../src/data/summary.js';
+
 const API = 'https://api.weatherlink.com/v2';
 const DAY = 24 * 60 * 60;
 
@@ -98,6 +100,22 @@ async function wl(path, params, secret) {
 
 let stationNameCache = null;
 
+// מטמון לימים שעברו (הנתונים שלהם לא משתנים); היום – מטמון של 5 דקות
+const dayCache = new Map();
+async function dayHistory(stationId, day, key, secret) {
+  const today = israelDate();
+  if (day > today) return [];
+  const hit = dayCache.get(day);
+  if (hit && (day < today || Date.now() - hit.at < 5 * 60e3)) return hit.data;
+  const start = Math.floor(israelMidnight(day) / 1000);
+  const end = Math.min(start + DAY, Math.floor(Date.now() / 1000));
+  const r = await wl(`/historic/${stationId}`, { 'api-key': key, 'start-timestamp': start, 'end-timestamp': end }, secret);
+  const data = normalizeHistory(r.sensors);
+  dayCache.set(day, { at: Date.now(), data });
+  if (dayCache.size > 400) dayCache.delete(dayCache.keys().next().value);
+  return data;
+}
+
 export default async function handler(req, res) {
   const key = process.env.WEATHERLINK_API_KEY;
   const secret = process.env.WEATHERLINK_API_SECRET;
@@ -115,6 +133,22 @@ export default async function handler(req, res) {
       );
     }
     if (!stationId) return res.status(200).json({ source: 'demo', error: 'חסר WEATHERLINK_STATION_ID' });
+
+    // ===== היסטוריה: יום בודד (?day=YYYY-MM-DD) או שבוע (?week=YYYY-MM-DD – 7 ימים שמסתיימים בתאריך) =====
+    const isDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d || '');
+    if (isDay(req.query?.day)) {
+      const history = await dayHistory(stationId, req.query.day, key, secret);
+      return res.status(200).json({ source: 'weatherlink', day: req.query.day, history, summary: summarize(history) });
+    }
+    if (isDay(req.query?.week)) {
+      const days = Array.from({ length: 7 }, (_, i) => addDays(req.query.week, i - 6));
+      const out = [];
+      for (const d of days) { // ברצף – לא להעמיס על ה-API של WeatherLink
+        const h = await dayHistory(stationId, d, key, secret).catch(() => []);
+        out.push({ day: d, summary: summarize(h) });
+      }
+      return res.status(200).json({ source: 'weatherlink', days: out });
+    }
 
     const now = Math.floor(Date.now() / 1000);
     const [cur, hist, st] = await Promise.all([

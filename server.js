@@ -7,12 +7,13 @@ import path from 'node:path';
 try { process.loadEnvFile?.('.env'); } catch { /* אין .env – משתני הסביבה מגיעים מהשרת */ }
 process.env.NODE_ENV ||= 'production';
 
-const { default: weather } = await import('./api/weather.js');
-const { default: forum } = await import('./api/forum.js');
+const API_ROUTES = ['weather', 'forum', 'auth', 'admin', 'forecast'];
+const ROUTES = Object.fromEntries(await Promise.all(
+  API_ROUTES.map(async (r) => [`/api/${r}`, (await import(`./api/${r}.js`)).default]),
+));
 
 const ROOT = path.resolve('dist');
 const PORT = Number(process.env.PORT) || 3000;
-const ROUTES = { '/api/weather': weather, '/api/forum': forum };
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon',

@@ -62,3 +62,49 @@ export function buildMock(now = Date.now()) {
     history,
   };
 }
+
+// ===== דמו להיסטוריה: יום שלם לפי תאריך (קבוע לכל תאריך, שונה בין ימים) =====
+import { summarize, israelDate, israelMidnight } from './summary.js';
+export { summarize };
+
+export function buildDay(day) {
+  // גיבוב FNV-1a של התאריך → זרע שונה לגמרי בין ימים סמוכים
+  let hsh = 2166136261;
+  for (const ch of day) hsh = Math.imul(hsh ^ ch.charCodeAt(0), 16777619) >>> 0;
+  const seed = (hsh % 2147483646) + 1;
+  const rand = rng(seed);
+  for (let i = 0; i < 5; i++) rand(); // ערבוב ראשוני
+  const base = 11 + rand() * 8;          // טמפ' ממוצעת 11–19
+  const amp = 2.5 + rand() * 4;          // משרעת יומית
+  const rainy = rand() < 0.4;
+  const rainStart = 2 + rand() * 16, rainLen = 1.5 + rand() * 4;
+  const windBase = 6 + rand() * 12;
+  const p0 = 1008 + rand() * 12, pDrift = (rand() - 0.5) * 8;
+
+  const start = israelMidnight(day);
+  const end = Math.min(start + 24 * 3600e3 - STEP, Date.now());
+  const history = [];
+  for (let t = start; t <= end; t += STEP) {
+    const h = (t - start) / 3600e3;
+    const raining = rainy && h >= rainStart && h <= rainStart + rainLen;
+    const temp = base + amp * Math.sin(((h - 8) / 24) * 2 * Math.PI) - (raining ? 1.5 : 0) + (rand() - 0.5) * 0.4;
+    const hum = Math.max(25, Math.min(99, 70 - (temp - base) * 5 + (raining ? 18 : 0) + (rand() - 0.5) * 4));
+    const wind = Math.max(0, windBase + 5 * Math.sin(((h - 10) / 24) * 2 * Math.PI) + (raining ? 9 : 0) + rand() * 4);
+    const gust = wind * (1.4 + rand() * 0.4);
+    const pressure = p0 + pDrift * (h / 24) + (rand() - 0.5) * 0.3;
+    const rain = raining ? Math.round(rand() * 2.2 * 5) / 5 : 0;
+    history.push({ t, temp, hum, wind, gust, pressure, rain });
+  }
+  return { source: 'demo', day, history, summary: summarize(history) };
+}
+
+export function buildWeek(endDay) {
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(`${endDay}T12:00:00Z`);
+    d.setUTCDate(d.getUTCDate() - i);
+    const day = d.toISOString().slice(0, 10);
+    days.push({ day, summary: day > israelDate() ? summarize([]) : buildDay(day).summary });
+  }
+  return { source: 'demo', days };
+}

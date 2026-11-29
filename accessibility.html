@@ -22,12 +22,7 @@
 </head>
 <body class="min-h-screen text-ink">
   <a href="#main-content" class="skip-link">דלג לתוכן הראשי</a>
-  <header class="site-header">
-    <nav aria-label="ניווט ראשי" class="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
-      <a href="/" class="text-xl font-extrabold">מזג האוויר <span class="text-accent">עכשיו</span></a>
-      <a href="/" class="text-accent underline">חזרה לדף הראשי</a>
-    </nav>
-  </header>
+  <header class="site-header" id="site-header" data-page=""></header>
 
   <main id="main-content" tabindex="-1" class="mx-auto max-w-3xl px-4 py-10">
     <!-- טיוטה: יש להעביר לבדיקת מורשה נגישות שירות לפני פרסום -->
@@ -48,6 +43,9 @@
           התפריט הוא כלי נוחות בלבד ואינו מחליף את הנגשת האתר עצמו.</li>
         <li>האתר מכבד את הגדרת המערכת "הפחתת תנועה".</li>
         <li>טופסי הפורום כוללים תוויות מפורשות, הודעות שגיאה המוקראות לקוראי מסך וחלון דו-שיח נגיש.</li>
+        <li>טופסי ההתחברות וההרשמה נגישים במקלדת, כולל לשוניות בתקן ARIA, ושדות עם השלמה אוטומטית.</li>
+        <li>בדף ההיסטוריה כל נתוני השבוע זמינים גם כטבלה.</li>
+        <li>מצב כהה ניתן להפעלה מתפריט הנגישות.</li>
       </ul>
 
       <h2 class="text-2xl font-bold">מגבלות נגישות ידועות</h2>
