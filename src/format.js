@@ -28,6 +28,7 @@ export const dirName = (d) => (d == null ? '—' : DIRS[Math.round(d / 22.5) % 1
 
 /** תיאור מילולי של מצב מזג האוויר מתוך נתוני התחנה (אין לתחנה חיישן עננות – זו הערכה) */
 export function describe(c) {
+  if (c.condition) return c.condition; // תיאור רשמי של שמ״י
   if (c.rainRate > 4) return 'גשם חזק';
   if (c.rainRate > 0.2) return 'גשום';
   if (c.rainRate > 0) return 'טפטוף';
@@ -42,6 +43,7 @@ export function describe(c) {
 }
 
 export function feelsLike(c) {
+  if (c.feelsLike != null) return c.feelsLike;
   if (c.thsw != null && c.solar > 50) return c.thsw;
   if (c.temp != null && c.temp >= 27 && c.heatIndex != null) return c.heatIndex;
   if (c.temp != null && c.temp <= 10 && c.windChill != null) return c.windChill;

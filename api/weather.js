@@ -3,6 +3,7 @@
 // המפתחות (API key + secret) נשארים כאן בצד השרת ולא נחשפים לגולש.
 
 import { summarize, israelDate, israelMidnight, addDays } from '../src/data/summary.js';
+import { getIms } from './ims.js';
 
 const API = 'https://api.weatherlink.com/v2';
 const DAY = 24 * 60 * 60;
@@ -121,8 +122,27 @@ export default async function handler(req, res) {
   const secret = process.env.WEATHERLINK_API_SECRET;
   const stationId = process.env.WEATHERLINK_STATION_ID;
 
-  // אין מפתחות → הדפדפן יעבור למצב דמו
-  if (!key || !secret) return res.status(200).json({ source: 'demo' });
+  // אין מפתחות WeatherLink → נתוני אמת מהתחנה הקרובה של שמ״י; אם גם זה לא זמין – דמו בדפדפן.
+  // (להיסטוריה של ימים קודמים אין מקור ציבורי בשמ״י, לכן ?day/?week נשארים בדמו)
+  if (!key || !secret) {
+    if (req.query?.day || req.query?.week) return res.status(200).json({ source: 'demo' });
+    try {
+      const ims = await getIms();
+      res.setHeader?.('Cache-Control', 'public, max-age=120');
+      return res.status(200).json({
+        source: 'ims',
+        stationName: ims.station ? `שמ״י – ${ims.station.name}` : `שמ״י – ${ims.location.name}`,
+        current: ims.current,
+        history: [],
+        next24: ims.next24,
+        location: ims.location,
+        today: ims.days?.[0] ? { min: ims.days[0].min, max: ims.days[0].max } : null,
+        credit: ims.credit,
+      });
+    } catch (e) {
+      return res.status(200).json({ source: 'demo', error: String(e.message || e) });
+    }
+  }
 
   try {
     // עזר לפיתוח בלבד: רשימת התחנות בחשבון כדי למצוא את ה-station_id

@@ -7,7 +7,7 @@ import path from 'node:path';
 try { process.loadEnvFile?.('.env'); } catch { /* אין .env – משתני הסביבה מגיעים מהשרת */ }
 process.env.NODE_ENV ||= 'production';
 
-const API_ROUTES = ['weather', 'forum', 'auth', 'admin', 'forecast'];
+const API_ROUTES = ['weather', 'forum', 'auth', 'admin', 'forecast', 'ims'];
 const ROUTES = Object.fromEntries(await Promise.all(
   API_ROUTES.map(async (r) => [`/api/${r}`, (await import(`./api/${r}.js`)).default]),
 ));

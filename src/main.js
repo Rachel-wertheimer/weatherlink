@@ -13,15 +13,16 @@ async function getData() {
   try {
     const r = await fetch('/api/weather', { cache: 'no-store' });
     const j = await r.json();
-    if (j.source === 'weatherlink') return j;
-    if (j.error) console.warn('WeatherLink:', j.error);
+    if (j.source === 'weatherlink' || j.source === 'ims') return j;
+    if (j.error) console.warn('weather:', j.error);
   } catch {
     console.info('אין שרת API – עוברים למצב דמו');
   }
   return buildMock();
 }
 
-const row = (label, value) =>
+// שורה בכרטיס – מוסתרת כשאין ערך (למשל מדד שהתחנה לא מודדת)
+const row = (label, value) => String(value).startsWith('—') ? '' :
   `<div class="flex justify-between gap-3"><dt class="text-ink-muted">${label}</dt><dd class="num font-bold">${value}</dd></div>`;
 
 /** שעה בישראל → מצב שמיים */
@@ -34,6 +35,7 @@ function skyFor(c) {
   return 'day';
 }
 function artFor(c, sky) {
+  if (c.kind) return sky === 'night' && c.kind === 'sun' ? 'moon' : c.kind; // קוד רשמי של שמ״י
   if (c.rainRate > 0) return 'rain';
   if (sky === 'night') return 'moon';
   if (c.hum > 85 || (c.solar != null && c.solar < 250)) return 'cloud';
@@ -87,20 +89,35 @@ function render(d) {
   $('stars').hidden = sky !== 'night';
   $('hero-art').innerHTML = heroArt(artFor(c, sky));
   $('station-name').textContent = d.stationName || 'התחנה שלי';
-  $('source-badge').hidden = d.source !== 'demo';
+  const badge = $('source-badge');
+  badge.hidden = d.source === 'weatherlink';
+  if (d.source === 'ims') {
+    badge.textContent = 'נתוני אמת · השירות המטאורולוגי';
+    badge.classList.replace('bg-amber-300', 'bg-emerald-300');
+  }
   $('hero-temp').textContent = c.temp == null ? '--°' : `${f.n(c.temp)}°`;
   $('hero-cond').textContent = f.describe(c);
   $('hero-feels').textContent = f.deg(f.feelsLike(c));
-  $('hero-max').textContent = f.deg(tMax);
-  $('hero-min').textContent = f.deg(tMin);
+  // שמ״י: אין היסטוריה – מציגים את המקסימום/מינימום החזויים להיום
+  const useToday = !temps.length && d.today;
+  $('hero-max-label').textContent = useToday ? '↑ מקס׳ היום:' : '↑ מקס׳ 24 ש׳:';
+  $('hero-min-label').textContent = useToday ? '↓ מינ׳ היום:' : '↓ מינ׳ 24 ש׳:';
+  $('hero-max').textContent = f.deg(useToday ? d.today.max : tMax);
+  $('hero-min').textContent = f.deg(useToday ? d.today.min : tMin);
   $('updated').textContent = `עדכון אחרון: ${f.dateTime(ts)}`;
   $('q-hum').textContent = f.pct(c.hum);
   $('q-wind').textContent = f.kmh(c.wind);
-  $('q-rain').textContent = f.mm(c.rainDay);
-  $('q-bar').textContent = c.pressure == null ? '—' : f.n(c.pressure, 0);
+  // כשהמדד לא קיים (שמ״י) – מציגים במקומו נתון שכן קיים
+  const rainSwap = c.rainDay == null && c.rainChance != null;
+  $('q-rain-label').textContent = rainSwap ? 'סיכוי לגשם' : 'גשם היום';
+  $('q-rain').textContent = rainSwap ? f.pct(c.rainChance) : f.mm(c.rainDay);
+  const barSwap = c.pressure == null && c.uv != null;
+  $('q-bar-label').textContent = barSwap ? 'מדד UV' : 'לחץ (hPa)';
+  $('q-bar').textContent = barSwap ? f.n(c.uv) : c.pressure == null ? '—' : f.n(c.pressure, 0);
+  $('c-bar').closest('article').hidden = c.pressure == null;
 
   // טמפרטורה
-  $('temp-range').innerHTML = tempRange(tMin, tMax, c.temp);
+  $('temp-range').innerHTML = useToday ? tempRange(d.today.min, d.today.max, c.temp) : tempRange(tMin, tMax, c.temp);
   $('list-temp').innerHTML = row('עכשיו', f.deg(c.temp)) + row('נקודת טל', f.deg(c.dewPoint));
 
   // לחות
@@ -134,24 +151,37 @@ function render(d) {
     row('צינת רוח', f.deg(c.windChill)) + row('THSW (בשמש)', f.deg(c.thsw));
 
   // גשם
-  const rainItems = [
-    ['עוצמה כעת', c.rainRate == null ? '—' : `${f.n(c.rainRate)}`, 'מ״מ/ש׳'],
-    ['היום', f.n(c.rainDay), 'מ״מ'],
-    ['באירוע הנוכחי', f.n(c.rainStorm), 'מ״מ'],
-    ['החודש', f.n(c.rainMonth), 'מ״מ'],
-    ['מתחילת השנה', f.n(c.rainYear), 'מ״מ'],
-  ];
+  const next = d.next24 || [];
+  const rainItems = d.source === 'ims'
+    ? [
+      // לשמ״י אין מד גשם מצטבר ציבורי לתחנה – מציגים את התחזית
+      ['סיכוי לגשם כעת', f.n(c.rainChance, 0), '%'],
+      ['גשם צפוי ב-24 השעות הקרובות', f.n(next.reduce((s, h) => s + (h.rain || 0), 0)), 'מ״מ'],
+      ['סיכוי מרבי לגשם ב-24 ש׳', f.n(Math.max(0, ...next.map((h) => h.rainChance || 0)), 0), '%'],
+    ]
+    : [
+      ['עוצמה כעת', c.rainRate == null ? '—' : `${f.n(c.rainRate)}`, 'מ״מ/ש׳'],
+      ['היום', f.n(c.rainDay), 'מ״מ'],
+      ['באירוע הנוכחי', f.n(c.rainStorm), 'מ״מ'],
+      ['החודש', f.n(c.rainMonth), 'מ״מ'],
+      ['מתחילת השנה', f.n(c.rainYear), 'מ״מ'],
+    ];
   $('rain-list').innerHTML = rainItems
     .map(([l, v, u]) => `<li class="glass p-4"><p class="text-sm text-white/90">${l}</p>
       <p class="num font-display text-3xl font-bold">${v} <span class="text-base font-medium">${u}</span></p></li>`)
     .join('');
 
-  renderCharts(hist);
+  // שמ״י: אין היסטוריה ציבורית – מציגים את התחזית השעתית ל-24 השעות הקרובות
+  const forecastMode = d.source === 'ims';
+  $('graphs-title').textContent = forecastMode ? '24 השעות הקרובות – תחזית שמ״י' : '24 השעות האחרונות';
+  renderCharts(forecastMode ? next : hist, forecastMode);
 }
 
 let lastHist = [];
-function renderCharts(hist) {
+let lastForecastMode = false;
+function renderCharts(hist, forecastMode = lastForecastMode) {
   lastHist = hist;
+  lastForecastMode = forecastMode;
   const box = $('charts');
   $('no-history').hidden = hist.length > 0;
   box.innerHTML = '';
@@ -174,6 +204,7 @@ function renderCharts(hist) {
     ],
   });
   add({ title: 'לחץ ברומטרי', unit: 'hPa', area: true, series: [{ key: 'pressure', label: 'לחץ', color: color('--c-bar') }] });
+  if (forecastMode) add({ title: 'סיכוי לגשם', unit: '%', digits: 0, area: true, series: [{ key: 'rainChance', label: 'סיכוי לגשם', color: color('--c-rain') }] });
 }
 
 async function renderForumTeaser() {
@@ -200,14 +231,46 @@ async function refresh() {
 // ===== תחזית שהמנהל כתב =====
 const FC_LABEL = { sun: 'בהיר', cloud: 'מעונן חלקית', overcast: 'מעונן', rain: 'גשום', storm: 'סוער' };
 const WEEKDAY = new Intl.DateTimeFormat('he-IL', { weekday: 'long', timeZone: 'UTC' });
+// צבעי חומרה של שמ״י: צהוב / כתום / אדום (טקסט כהה על רקע בהיר – ניגודיות ≥4.5:1)
+const SEVERITY = {
+  2: ['התראה מוקדמת צהובה', '#fef9c3', '#ca8a04'], 3: ['אזהרה צהובה', '#fef9c3', '#ca8a04'],
+  4: ['אזהרה כתומה', '#ffedd5', '#ea580c'], 5: ['התראה מוקדמת כתומה', '#ffedd5', '#ea580c'],
+  6: ['התראה מוקדמת אדומה', '#fee2e2', '#dc2626'], 7: ['אזהרה אדומה', '#fee2e2', '#dc2626'],
+};
+function renderWarnings(ims) {
+  const box = $('warnings');
+  const list = (ims?.warnings || []).filter((w) => SEVERITY[w.severity]);
+  box.hidden = !list.length;
+  if (!list.length) return;
+  box.innerHTML = `<div class="mx-auto max-w-6xl space-y-2 px-4 pbs-4">
+    <h2 class="sr-only">אזהרות מזג אוויר של השירות המטאורולוגי</h2>
+    ${list.map((w) => {
+      const [label, bg, edge] = SEVERITY[w.severity];
+      return `<div class="flex items-start gap-3 rounded-2xl p-4 text-slate-900 shadow" style="background:${bg};border-inline-start:6px solid ${edge}">
+        <span aria-hidden="true" class="text-2xl leading-none">⚠️</span>
+        <div><p class="font-bold">${label} · ${esc(ims.location?.name || '')}</p>
+        <p dir="auto">${esc(w.text)}</p>
+        <p class="text-sm text-slate-700">בתוקף ${f.dateTime(w.from)} – ${f.time(w.to)} · מקור: השירות המטאורולוגי</p></div>
+      </div>`;
+    }).join('')}</div>`;
+}
+
 async function renderForecast() {
   try {
-    const { forecast: fc } = await (await fetch('/api/forecast', { cache: 'no-store' })).json();
+    const { forecast: admin, ims } = await (await fetch('/api/forecast', { cache: 'no-store' })).json();
+    renderWarnings(ims);
+    // תחזית המנהל גוברת; בלעדיה – התחזית הרשמית של שמ״י
+    const useAdmin = admin && (admin.headline || admin.days?.length);
+    const fc = useAdmin
+      ? admin
+      : ims && { headline: ims.days?.[0]?.text || '', days: (ims.days || []).slice(0, 5).map((d) => ({ ...d, text: d.desc })), source: 'ims' };
     if (!fc || (!fc.headline && !fc.days?.length)) return;
     $('forecast').hidden = false;
     $('forecast-headline').textContent = fc.headline || '';
     $('forecast-headline').hidden = !fc.headline;
-    $('forecast-updated').textContent = fc.updatedAt ? `עודכן: ${f.dateTime(fc.updatedAt)}` : '';
+    $('forecast-updated').innerHTML = fc.source === 'ims'
+      ? `תחזית ל${esc(ims.location?.name || '')} · מקור: <a class="underline" href="${ims.credit.url}" target="_blank" rel="noopener">${ims.credit.name}<span class="sr-only"> (בלשונית חדשה)</span></a>`
+      : (fc.updatedAt ? `עודכן: ${f.dateTime(fc.updatedAt)}` : '');
     $('forecast-days').innerHTML = (fc.days || []).map((d) => {
       const date = new Date(`${d.date}T12:00:00Z`);
       const [y, m, dd] = d.date.split('-');
@@ -215,7 +278,7 @@ async function renderForecast() {
         <p class="font-display text-lg font-bold">${WEEKDAY.format(date)}</p>
         <p class="text-sm text-ink-muted">${dd}.${m}.${y}</p>
         <div class="mx-auto mbs-2 h-20 w-20 rounded-2xl p-1" style="background:linear-gradient(135deg,#1e3a8a,#4338ca)">${heroArt(d.icon)}</div>
-        <p class="mbs-2 font-bold">${FC_LABEL[d.icon] || ''}</p>
+        <p class="mbs-2 font-bold">${fc.source === 'ims' ? '' : FC_LABEL[d.icon] || ''}</p>
         <p class="num font-display text-2xl font-bold"><span class="sr-only">מקסימום </span>${d.max ?? '–'}° <span class="text-base font-medium text-ink-muted"><span aria-hidden="true">/</span><span class="sr-only">מינימום </span>${d.min ?? '–'}°</span></p>
         ${d.text ? `<p class="mbs-1 text-sm text-ink-muted" dir="auto">${esc(d.text)}</p>` : ''}
       </li>`;

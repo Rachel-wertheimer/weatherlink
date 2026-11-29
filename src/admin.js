@@ -213,9 +213,32 @@ function fillFromToday() {
   const t = israelDate();
   setDays(Array.from({ length: 5 }, (_, i) => ({ date: addDays(t, i), icon: 'sun' })));
 }
+async function loadImsLocations(current) {
+  try {
+    const { locations } = await (await fetch('/api/ims?action=locations')).json();
+    $('ims-loc').innerHTML = (locations || []).map((l) => `<option value="${l.id}" ${l.id === current ? 'selected' : ''}>${esc(l.name)}</option>`).join('');
+  } catch { $('ims-loc').innerHTML = '<option>שמ״י לא זמין כרגע</option>'; }
+}
+$('ims-loc').addEventListener('change', async () => {
+  try {
+    await post('setImsLocation', { id: $('ims-loc').value });
+    toast(`נבחר: ${$('ims-loc').selectedOptions[0].text}`);
+  } catch (e) { toast(e.message); }
+});
+$('ims-load').addEventListener('click', async () => {
+  try {
+    const d = await (await fetch(`/api/ims?lid=${encodeURIComponent($('ims-loc').value)}`)).json();
+    if (d.source !== 'ims') throw new Error(d.error || 'שמ״י לא זמין כרגע');
+    $('fc-headline').value = d.days[0]?.text || '';
+    setDays(d.days.slice(0, 7).map((x) => ({ date: x.date, icon: x.icon, min: x.min, max: x.max, text: x.desc })));
+    $('fc-status').textContent = 'נטענה תחזית שמ״י – אפשר לערוך ואז ללחוץ "שמירה ופרסום"';
+  } catch (e) { toast(e.message); }
+});
+
 async function loadForecast() {
   try {
-    const { forecast } = await apiGet('forecast');
+    const { forecast, imsLocation } = await apiGet('forecast');
+    loadImsLocations(imsLocation);
     $('fc-headline').value = forecast?.headline || '';
     if (forecast?.days?.length) setDays(forecast.days); else fillFromToday();
     $('fc-status').textContent = forecast?.updatedAt ? `עודכן לאחרונה: ${f.dateTime(forecast.updatedAt)}` : 'עדיין לא פורסמה תחזית';

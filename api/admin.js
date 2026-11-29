@@ -4,6 +4,7 @@ import { readBody, isJson, originOf, esc } from './http.js';
 import { currentUser, unsubscribeToken } from './session.js';
 import { sendMail, mailStatus, layout, textToHtml } from './mail.js';
 import { ICONS } from './forecast.js';
+import { resetLocationCache } from './ims.js';
 
 const ok = (o = {}) => ({ ok: true, ...o });
 
@@ -124,7 +125,7 @@ export default async function handler(req, res) {
           const mailings = readSheet(wb, 'Mailings').map((m) => ({ ...m, sentAt: Number(m.sentAt) })).reverse().slice(0, 30);
           return { users: subscribers(wb), mailings, mail: mailStatus(), me: me.email };
         }
-        if (q.action === 'forecast') return { forecast: getSetting(wb, 'forecast', null) };
+        if (q.action === 'forecast') return { forecast: getSetting(wb, 'forecast', null), imsLocation: String(getSetting(wb, 'imsLocation', null) || process.env.IMS_LOCATION_ID || '1') };
         throw new Error('פעולה לא מוכרת');
       });
       return res.status(200).json(data);
@@ -171,6 +172,13 @@ export default async function handler(req, res) {
         setSetting(wb, 'forecast', f);
         await save(wb);
         return ok({ forecast: f });
+      }
+      if (b.action === 'setImsLocation') {
+        if (!/^d{1,5}$/.test(String(b.id))) throw new Error('יישוב לא תקין');
+        setSetting(wb, 'imsLocation', String(b.id));
+        await save(wb);
+        resetLocationCache();
+        return ok();
       }
       if (b.action === 'sendMailing') return sendMailing(wb, b, me, originOf(req));
       throw new Error('פעולה לא מוכרת');

@@ -28,6 +28,9 @@ services:
         sync: false
       - key: SESSION_SECRET
         generateValue: true
+      # יישוב שמ״י (1 = ירושלים). אפשר גם לבחור באזור הניהול
+      - key: IMS_LOCATION_ID
+        value: "1"
       # אופציונלי – לשליחה לכל רשימת התפוצה (ראו DEPLOY_RENDER.md)
       - key: MAIL_FROM
         sync: false

@@ -86,6 +86,14 @@
               <h2 class="text-2xl font-bold">עדכון התחזית</h2>
               <a href="/#forecast" class="text-accent underline" target="_blank" rel="noopener">צפייה בדף הבית <span class="sr-only">(בלשונית חדשה)</span></a>
             </div>
+            <div class="rounded-xl bg-[var(--surface-2)] p-4">
+              <label for="ims-loc" class="mbe-1 block font-medium">יישוב לנתוני השירות המטאורולוגי (שמ״י)</label>
+              <div class="flex flex-wrap gap-2">
+                <select id="ims-loc" class="field w-auto min-w-56" aria-describedby="ims-loc-hint"><option>טוען…</option></select>
+                <button type="button" id="ims-load" class="btn btn-ghost">טעינת תחזית שמ״י לעריכה</button>
+              </div>
+              <p id="ims-loc-hint" class="mbs-1 text-sm text-ink-muted">קובע את התחזית הרשמית, האזהרות והתחנה הקרובה שמוצגים באתר. אם לא תפרסמו תחזית משלכם, תוצג תחזית שמ״י.</p>
+            </div>
             <div>
               <label for="fc-headline" class="mbe-1 block font-medium">סקירה כללית</label>
               <textarea id="fc-headline" rows="3" maxlength="600" class="field leading-hebrew" placeholder="למשל: מזג אוויר חורפי. גשם מקומי בצפון ובמרכז, התחממות לקראת סוף השבוע."></textarea>

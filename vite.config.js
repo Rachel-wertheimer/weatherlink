@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 
 // בהרצה מקומית (dev + preview): מריץ את פונקציות השרת שב-api/ כ-middleware,
 // כך שהמפתחות נשארים בצד השרת והנתונים נשמרים לקובץ Excel מקומי.
-const API_ROUTES = ['weather', 'forum', 'auth', 'admin', 'forecast'];
+const API_ROUTES = ['weather', 'forum', 'auth', 'admin', 'forecast', 'ims'];
 
 export default defineConfig(async ({ mode }) => {
   // טוענים את .env לפני ייבוא פונקציות השרת (חלקן קוראות משתנים בזמן הטעינה)

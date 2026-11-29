@@ -28,6 +28,8 @@
   <header class="site-header" id="site-header" data-page="home"></header>
 
   <main id="main-content" tabindex="-1">
+    <!-- אזהרות שמ״י לאזור (מוצג רק כשיש) -->
+    <section id="warnings" aria-label="אזהרות מזג אוויר" hidden></section>
     <!-- ===== Hero: שמיים דינמיים ===== -->
     <section id="now" aria-labelledby="now-title" class="sky" data-sky="day">
       <div class="stars" id="stars" hidden></div>
@@ -55,8 +57,8 @@
           </div>
 
           <dl class="mbs-6 flex flex-wrap gap-3 text-sm">
-            <div class="glass flex gap-1.5 px-3 py-1.5"><dt>↑ מקס׳ 24 ש׳:</dt><dd id="hero-max" class="num font-bold">--</dd></div>
-            <div class="glass flex gap-1.5 px-3 py-1.5"><dt>↓ מינ׳ 24 ש׳:</dt><dd id="hero-min" class="num font-bold">--</dd></div>
+            <div class="glass flex gap-1.5 px-3 py-1.5"><dt id="hero-max-label">↑ מקס׳ 24 ש׳:</dt><dd id="hero-max" class="num font-bold">--</dd></div>
+            <div class="glass flex gap-1.5 px-3 py-1.5"><dt id="hero-min-label">↓ מינ׳ 24 ש׳:</dt><dd id="hero-min" class="num font-bold">--</dd></div>
           </dl>
           <p class="mbs-4 text-sm text-white/90" id="updated">—</p>
         </div>
@@ -64,8 +66,8 @@
         <ul class="grid grid-cols-2 gap-3" aria-label="תקציר מהיר">
           <li class="glass p-4"><p class="flex items-center gap-2 text-sm text-white/90"><span class="h-5 w-5" data-icon="hum"></span>לחות</p><p class="num font-display text-3xl font-bold" id="q-hum">--</p></li>
           <li class="glass p-4"><p class="flex items-center gap-2 text-sm text-white/90"><span class="h-5 w-5" data-icon="wind"></span>רוח</p><p class="num font-display text-3xl font-bold" id="q-wind">--</p></li>
-          <li class="glass p-4"><p class="flex items-center gap-2 text-sm text-white/90"><span class="h-5 w-5" data-icon="rain"></span>גשם היום</p><p class="num font-display text-3xl font-bold" id="q-rain">--</p></li>
-          <li class="glass p-4"><p class="flex items-center gap-2 text-sm text-white/90"><span class="h-5 w-5" data-icon="bar"></span>לחץ (hPa)</p><p class="num font-display text-3xl font-bold" id="q-bar">--</p></li>
+          <li class="glass p-4"><p class="flex items-center gap-2 text-sm text-white/90"><span class="h-5 w-5" data-icon="rain"></span><span id="q-rain-label">גשם היום</span></p><p class="num font-display text-3xl font-bold" id="q-rain">--</p></li>
+          <li class="glass p-4"><p class="flex items-center gap-2 text-sm text-white/90"><span class="h-5 w-5" data-icon="bar"></span><span id="q-bar-label">לחץ (hPa)</span></p><p class="num font-display text-3xl font-bold" id="q-bar">--</p></li>
         </ul>
       </div>
     </section>
