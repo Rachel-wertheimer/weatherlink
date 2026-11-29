@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>פורום – מזג האוויר עכשיו</title>
+  <meta name="description" content="פורום הקהילה של התחנה: דיווחים ותצפיות, תחזיות, ציוד ותחנות.">
+  <meta name="theme-color" content="#4338ca">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var p = JSON.parse(localStorage.getItem('a11y-prefs') || '{}');
+        var t = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = t;
+        Object.keys(p).forEach(function (k) { if (p[k]) document.documentElement.classList.add(k); });
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body class="min-h-screen text-ink">
+  <a href="#main-content" class="skip-link">דלג לתוכן הראשי</a>
+
+  <header class="site-header">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2.5">
+      <a href="/" class="flex items-center gap-2 font-display text-xl font-extrabold">
+        <img src="/favicon.svg" alt="" width="32" height="32">
+        <span>מזג האוויר <span class="text-accent">עכשיו</span></span>
+      </a>
+      <nav aria-label="ניווט ראשי" class="order-3 w-full overflow-x-auto md:order-none md:w-auto">
+        <ul class="flex gap-1 whitespace-nowrap text-sm">
+          <li><a class="nav-link inline-block" href="/">עכשיו</a></li>
+          <li><a class="nav-link inline-block" href="/#graphs">גרפים</a></li>
+          <li><a class="nav-link inline-block" href="/#rain">גשם</a></li>
+          <li><a class="nav-link inline-block" href="/forum.html" aria-current="page">פורום</a></li>
+          <li><a class="nav-link inline-block" href="/accessibility.html">הצהרת נגישות</a></li>
+        </ul>
+      </nav>
+      <div class="flex items-center gap-2 no-print">
+        <button id="theme-toggle" type="button" class="btn btn-ghost px-3 text-sm" aria-pressed="false">
+          <span id="theme-icon" class="inline-block h-5 w-5"></span><span>מצב כהה</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <section aria-labelledby="forum-title" class="sky" data-sky="dusk">
+      <div class="blob" style="width:20rem;height:20rem;background:#be185d;inset-inline-start:-5rem;inset-block-start:-8rem"></div>
+      <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-10">
+        <div>
+          <h1 id="forum-title" class="text-4xl font-extrabold">פורום התחנה</h1>
+          <p class="mbs-2 max-w-xl text-white/90">דיווחים מהשטח, שאלות על התחזית, ציוד ותחנות – הכול במקום אחד, מסודר לפי נושאים.</p>
+          <p id="mode-badge" hidden class="mbs-3 inline-block rounded-full bg-amber-300 px-3 py-1 text-xs font-bold text-slate-900">מצב דמו – ההודעות נשמרות רק בדפדפן שלך</p>
+        </div>
+        <button type="button" id="new-thread-btn" class="btn bg-white text-slate-900 shadow-lg hover:bg-white/90">
+          <span class="inline-block h-5 w-5" data-icon="plus"></span>דיון חדש
+        </button>
+      </div>
+    </section>
+
+    <div class="mx-auto grid max-w-6xl gap-6 px-4 py-8 lg:grid-cols-[1fr_18rem]">
+      <div id="view" class="min-w-0"></div>
+
+      <aside aria-label="מידע על הפורום" class="space-y-4">
+        <section class="card" aria-labelledby="cats-title">
+          <h2 id="cats-title" class="text-lg font-bold">קטגוריות</h2>
+          <ul id="cat-nav" class="mbs-2 space-y-1"></ul>
+        </section>
+        <section class="card" aria-labelledby="rules-title">
+          <h2 id="rules-title" class="text-lg font-bold">כללי הפורום</h2>
+          <ul class="mbs-2 list-disc space-y-1 ps-5 text-sm text-ink-muted">
+            <li>שומרים על שפה מכבדת ועניינית.</li>
+            <li>חפשו לפני שפותחים דיון חדש – דיון אחד לכל נושא.</li>
+            <li>בלי פרסומות ובלי פרטים אישיים של אחרים.</li>
+            <li>הודעה לא ראויה? לחצו "דיווח" והמנהל יטפל.</li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <!-- חלון דיון חדש -->
+  <dialog id="new-thread-dialog" class="modal" aria-labelledby="nt-title">
+    <form id="new-thread-form" class="p-6" novalidate>
+      <div class="flex items-start justify-between gap-3">
+        <h2 id="nt-title" class="text-2xl font-bold">פתיחת דיון חדש</h2>
+        <button type="button" class="btn btn-ghost px-3" data-close aria-label="סגירה">✕</button>
+      </div>
+      <p class="mbs-1 text-sm text-ink-muted">שדות המסומנים ב-<span aria-hidden="true">*</span><span class="sr-only">כוכבית</span> הם חובה.</p>
+      <div class="mbs-4 space-y-4">
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="nt-author" class="mbe-1 block font-medium">שם <span aria-hidden="true">*</span></label>
+            <input id="nt-author" name="author" class="field" required maxlength="40" autocomplete="nickname" aria-describedby="nt-author-err">
+            <p id="nt-author-err" class="field-error mbs-1" hidden></p>
+          </div>
+          <div>
+            <label for="nt-category" class="mbe-1 block font-medium">קטגוריה <span aria-hidden="true">*</span></label>
+            <select id="nt-category" name="category" class="field" required aria-describedby="nt-category-err"></select>
+            <p id="nt-category-err" class="field-error mbs-1" hidden></p>
+          </div>
+        </div>
+        <div>
+          <label for="nt-title-in" class="mbe-1 block font-medium">כותרת <span aria-hidden="true">*</span></label>
+          <input id="nt-title-in" name="title" class="field" required maxlength="120" dir="auto" aria-describedby="nt-title-in-err">
+          <p id="nt-title-in-err" class="field-error mbs-1" hidden></p>
+        </div>
+        <div>
+          <label for="nt-body" class="mbe-1 block font-medium">תוכן <span aria-hidden="true">*</span></label>
+          <textarea id="nt-body" name="body" rows="6" class="field leading-hebrew" required maxlength="5000" dir="auto" aria-describedby="nt-body-count nt-body-err"></textarea>
+          <p class="flex justify-between gap-2 text-xs text-ink-muted"><span id="nt-body-err" class="field-error" hidden></span><span id="nt-body-count" class="ms-auto num">0 / 5,000</span></p>
+        </div>
+        <!-- מלכודת ספאם: שדה שבני אדם לא רואים -->
+        <div class="sr-only" aria-hidden="true"><label for="nt-website">אתר</label><input id="nt-website" name="website" tabindex="-1" autocomplete="off"></div>
+      </div>
+      <p id="nt-status" class="field-error mbs-3" role="alert"></p>
+      <div class="mbs-4 flex justify-end gap-2">
+        <button type="button" class="btn btn-ghost" data-close>ביטול</button>
+        <button type="submit" class="btn btn-primary">פרסום הדיון</button>
+      </div>
+    </form>
+  </dialog>
+
+  <p id="toast" role="status" aria-live="polite"
+     class="pointer-events-none fixed inset-be-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-slate-900 px-5 py-2.5 font-medium text-white shadow-xl transition-opacity opacity-0"></p>
+
+  <footer class="border-bs border-line bg-surface">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-ink-muted">
+      <p>התוכן בפורום נכתב על ידי הגולשים ואינו מייצג את מפעיל האתר.</p>
+      <p><a class="text-accent underline" href="/accessibility.html">הצהרת נגישות</a></p>
+    </div>
+  </footer>
+  <div id="a11y-root"></div>
+  <script type="module" src="/src/forum/main.js"></script>
+</body>
+</html>

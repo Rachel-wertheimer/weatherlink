@@ -89,7 +89,18 @@ export function lineChart(host, cfg) {
   }
 
   for (const s of series) {
-    const pts = data.filter((d) => d[s.key] != null).map((d) => `${X(d.t).toFixed(1)},${Y(d[s.key]).toFixed(1)}`);
+    const valid = data.filter((d) => d[s.key] != null);
+    const pts = valid.map((d) => `${X(d.t).toFixed(1)},${Y(d[s.key]).toFixed(1)}`);
+    // מילוי שטח עדין מתחת לקו – רק בגרף חד-סדרתי
+    if (cfg.area && series.length === 1 && valid.length) {
+      const gid = `${id}-grad`;
+      const defs = el('defs', {}, svg);
+      const lg = el('linearGradient', { id: gid, x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+      el('stop', { offset: '0%', 'stop-color': s.color, 'stop-opacity': 0.28 }, lg);
+      el('stop', { offset: '100%', 'stop-color': s.color, 'stop-opacity': 0 }, lg);
+      const base = (H - m.b).toFixed(1);
+      el('polygon', { points: `${X(valid[0].t).toFixed(1)},${base} ${pts.join(' ')} ${X(valid.at(-1).t).toFixed(1)},${base}`, fill: `url(#${gid})` }, svg);
+    }
     el('polyline', { points: pts.join(' '), fill: 'none', stroke: s.color, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }, svg);
   }
   // תוויות ישירות בתחילת הקווים (זהות לא מבוססת צבע בלבד), עם הרחקה למניעת חפיפה
@@ -197,8 +208,8 @@ export function compass(host, dir, label) {
     <text x="90" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink-muted)">מז</text>
     <text x="10" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink-muted)">מע</text>
     <g transform="rotate(${rot} 50 50)" ${dir == null ? 'opacity="0.3"' : ''}>
-      <path d="M50 22 L58 56 L50 50 L42 56 Z" fill="var(--accent)"/>
-      <line x1="50" y1="50" x2="50" y2="76" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M50 22 L58 56 L50 50 L42 56 Z" fill="var(--c-wind)"/>
+      <line x1="50" y1="50" x2="50" y2="76" stroke="var(--c-wind)" stroke-width="3" stroke-linecap="round"/>
     </g>
   </svg>`;
 }

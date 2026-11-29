@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>מזג האוויר עכשיו – התחנה שלי</title>
-  <meta name="description" content="נתוני מזג אוויר בזמן אמת מתחנת Davis פרטית: טמפרטורה, לחות, רוח, גשם ולחץ ברומטרי.">
+  <meta name="description" content="נתוני מזג אוויר בזמן אמת מתחנת Davis פרטית: טמפרטורה, לחות, רוח, גשם ולחץ ברומטרי, ופורום קהילה.">
+  <meta name="theme-color" content="#4338ca">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&display=swap" rel="stylesheet">
-  <!-- החלת העדפות תצוגה לפני הציור כדי למנוע הבהוב -->
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
   <script>
     (function () {
       try {
@@ -22,107 +22,162 @@
   </script>
   <link rel="stylesheet" href="/src/style.css">
 </head>
-<body class="min-h-screen bg-bg text-ink">
+<body class="min-h-screen text-ink">
   <a href="#main-content" class="skip-link">דלג לתוכן הראשי</a>
 
-  <header class="border-be border-line bg-surface">
-    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-3">
-      <a href="/" class="flex items-center gap-2 text-xl font-extrabold text-ink no-underline">
-        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32"><circle cx="12" cy="12" r="6" fill="#f2a600"/><path d="M9 26h15a5 5 0 0 0 0-10 7 7 0 0 0-13.4 2A4 4 0 0 0 9 26z" fill="#257de0"/></svg>
+  <header class="site-header">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-2.5">
+      <a href="/" class="flex items-center gap-2 font-display text-xl font-extrabold">
+        <img src="/favicon.svg" alt="" width="32" height="32">
         <span>מזג האוויר <span class="text-accent">עכשיו</span></span>
       </a>
-      <nav aria-label="ניווט ראשי">
-        <ul class="flex flex-wrap gap-1 text-base font-medium">
-          <li><a class="rounded-md px-3 py-2 hover:bg-primary-50 dark:hover:bg-white/10" href="#now">עכשיו</a></li>
-          <li><a class="rounded-md px-3 py-2 hover:bg-primary-50 dark:hover:bg-white/10" href="#graphs">גרפים</a></li>
-          <li><a class="rounded-md px-3 py-2 hover:bg-primary-50 dark:hover:bg-white/10" href="#rain">גשם</a></li>
-          <li><a class="rounded-md px-3 py-2 hover:bg-primary-50 dark:hover:bg-white/10" href="/accessibility.html">הצהרת נגישות</a></li>
+      <nav aria-label="ניווט ראשי" class="order-3 w-full overflow-x-auto md:order-none md:w-auto">
+        <ul class="flex gap-1 whitespace-nowrap text-sm">
+          <li><a class="nav-link inline-block" href="/" aria-current="page">עכשיו</a></li>
+          <li><a class="nav-link inline-block" href="#graphs">גרפים</a></li>
+          <li><a class="nav-link inline-block" href="#rain">גשם</a></li>
+          <li><a class="nav-link inline-block" href="/forum.html">פורום</a></li>
+          <li><a class="nav-link inline-block" href="/accessibility.html">הצהרת נגישות</a></li>
         </ul>
       </nav>
       <div class="flex items-center gap-2 no-print">
-        <button id="theme-toggle" type="button" class="rounded-md border border-line px-3 py-2 text-sm font-medium" aria-pressed="false">מצב כהה</button>
-        <button id="refresh" type="button" class="rounded-md bg-primary-700 px-3 py-2 text-sm font-bold text-white hover:bg-primary-900">רענון</button>
+        <button id="theme-toggle" type="button" class="btn btn-ghost px-3 text-sm" aria-pressed="false">
+          <span id="theme-icon" class="inline-block h-5 w-5"></span><span>מצב כהה</span>
+        </button>
+        <button id="refresh" type="button" class="btn btn-primary text-sm">רענון</button>
       </div>
     </div>
   </header>
 
   <main id="main-content" tabindex="-1">
-    <!-- ===== Hero: המצב עכשיו ===== -->
-    <section id="now" aria-labelledby="now-title" class="text-white" style="background: linear-gradient(160deg, var(--hero-from), var(--hero-to));">
-      <div class="mx-auto grid max-w-6xl gap-6 px-4 py-8 md:grid-cols-[1.2fr_1fr] md:py-12">
+    <!-- ===== Hero: שמיים דינמיים ===== -->
+    <section id="now" aria-labelledby="now-title" class="sky" data-sky="day">
+      <div class="stars" id="stars" hidden></div>
+      <div class="blob" style="width:22rem;height:22rem;background:#be185d;inset-inline-end:-6rem;inset-block-start:-6rem"></div>
+      <div class="blob" style="width:26rem;height:26rem;background:#0e7490;inset-inline-start:-8rem;inset-block-end:-10rem"></div>
+
+      <div class="mx-auto grid max-w-6xl items-center gap-8 px-4 py-10 md:grid-cols-[1.25fr_1fr] md:py-14">
         <div>
-          <p class="flex flex-wrap items-center gap-2 text-sm text-white/85">
-            <span id="station-name">טוען תחנה…</span>
-            <span id="source-badge" class="hidden rounded-full bg-[#f2a600] px-2.5 py-0.5 text-xs font-bold text-[#111827]">מצב דמו – נתונים לדוגמה</span>
+          <p class="flex flex-wrap items-center gap-2 text-sm text-white/90">
+            <span class="glass inline-flex items-center gap-1.5 px-3 py-1">
+              <span class="inline-block h-2 w-2 rounded-full bg-emerald-300" aria-hidden="true"></span>
+              <span id="station-name">טוען תחנה…</span>
+            </span>
+            <span id="source-badge" hidden class="rounded-full bg-amber-300 px-3 py-1 text-xs font-bold text-slate-900">מצב דמו – נתונים לדוגמה</span>
           </p>
-          <h1 id="now-title" class="mbs-1 text-2xl font-bold leading-hebrew-tight">מזג האוויר עכשיו</h1>
-          <div class="mbs-4 flex items-end gap-4">
-            <p class="num text-[5.5rem] font-extrabold leading-none" id="hero-temp" aria-describedby="hero-cond">--°</p>
-            <div class="pbe-3">
-              <p id="hero-cond" class="text-xl font-bold">—</p>
-              <p class="text-white/85">מרגיש כמו <span id="hero-feels" class="num font-bold">--</span></p>
+          <h1 id="now-title" class="mbs-3 text-2xl font-bold leading-hebrew-tight text-white/95">מזג האוויר עכשיו</h1>
+
+          <div class="mbs-2 flex items-center gap-4">
+            <div id="hero-art" class="anim-float h-28 w-28 shrink-0 md:h-36 md:w-36"></div>
+            <div>
+              <p class="num font-display text-[5rem] font-extrabold leading-none md:text-[6.5rem]" id="hero-temp" aria-describedby="hero-cond">--°</p>
+              <p id="hero-cond" class="mbs-1 text-2xl font-bold">—</p>
+              <p class="text-white/90">מרגיש כמו <span id="hero-feels" class="num font-bold">--</span></p>
             </div>
           </div>
-          <dl class="mbs-5 flex flex-wrap gap-x-6 gap-y-2 text-base">
-            <div class="flex gap-1.5"><dt class="text-white/80">מקסימום 24 ש׳:</dt><dd id="hero-max" class="num font-bold">--</dd></div>
-            <div class="flex gap-1.5"><dt class="text-white/80">מינימום 24 ש׳:</dt><dd id="hero-min" class="num font-bold">--</dd></div>
+
+          <dl class="mbs-6 flex flex-wrap gap-3 text-sm">
+            <div class="glass flex gap-1.5 px-3 py-1.5"><dt>↑ מקס׳ 24 ש׳:</dt><dd id="hero-max" class="num font-bold">--</dd></div>
+            <div class="glass flex gap-1.5 px-3 py-1.5"><dt>↓ מינ׳ 24 ש׳:</dt><dd id="hero-min" class="num font-bold">--</dd></div>
           </dl>
-          <p class="mbs-4 text-sm text-white/80" aria-live="polite" id="updated">—</p>
+          <p class="mbs-4 text-sm text-white/90" id="updated">—</p>
         </div>
 
-        <!-- תקציר מהיר -->
-        <ul class="grid grid-cols-2 gap-3 self-center" aria-label="תקציר מהיר">
-          <li class="rounded-xl bg-white/10 p-4"><p class="text-sm text-white/80">לחות</p><p class="num text-3xl font-bold" id="q-hum">--</p></li>
-          <li class="rounded-xl bg-white/10 p-4"><p class="text-sm text-white/80">רוח</p><p class="num text-3xl font-bold" id="q-wind">--</p></li>
-          <li class="rounded-xl bg-white/10 p-4"><p class="text-sm text-white/80">גשם היום</p><p class="num text-3xl font-bold" id="q-rain">--</p></li>
-          <li class="rounded-xl bg-white/10 p-4"><p class="text-sm text-white/80">לחץ ברומטרי</p><p class="num text-3xl font-bold" id="q-bar">--</p></li>
+        <ul class="grid grid-cols-2 gap-3" aria-label="תקציר מהיר">
+          <li class="glass p-4"><p class="flex items-center gap-2 text-sm text-white/90"><span class="h-5 w-5" data-icon="hum"></span>לחות</p><p class="num font-display text-3xl font-bold" id="q-hum">--</p></li>
+          <li class="glass p-4"><p class="flex items-center gap-2 text-sm text-white/90"><span class="h-5 w-5" data-icon="wind"></span>רוח</p><p class="num font-display text-3xl font-bold" id="q-wind">--</p></li>
+          <li class="glass p-4"><p class="flex items-center gap-2 text-sm text-white/90"><span class="h-5 w-5" data-icon="rain"></span>גשם היום</p><p class="num font-display text-3xl font-bold" id="q-rain">--</p></li>
+          <li class="glass p-4"><p class="flex items-center gap-2 text-sm text-white/90"><span class="h-5 w-5" data-icon="bar"></span>לחץ (hPa)</p><p class="num font-display text-3xl font-bold" id="q-bar">--</p></li>
         </ul>
       </div>
     </section>
 
-    <!-- ===== כל הנתונים ===== -->
-    <section aria-labelledby="details-title" class="mx-auto max-w-6xl px-4 py-8">
-      <h2 id="details-title" class="mbe-4 text-2xl font-bold">כל נתוני התחנה</h2>
-      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <article class="card" aria-labelledby="c-temp">
-          <h3 id="c-temp" class="text-lg font-bold">טמפרטורה</h3>
-          <dl class="mbs-2 space-y-1" id="list-temp"></dl>
+    <!-- ===== מדדים ===== -->
+    <section aria-labelledby="details-title" class="mx-auto max-w-6xl px-4 py-10">
+      <h2 id="details-title" class="mbe-5 text-3xl font-bold">כל נתוני התחנה</h2>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <article class="metric tone-temp" aria-labelledby="c-temp">
+          <div class="flex items-center gap-3"><span class="chip" data-icon="temp"></span><h3 id="c-temp" class="text-lg font-bold">טמפרטורה</h3></div>
+          <div id="temp-range" class="mbs-4"></div>
+          <dl class="mbs-3 space-y-1" id="list-temp"></dl>
         </article>
-        <article class="card" aria-labelledby="c-wind">
-          <h3 id="c-wind" class="text-lg font-bold">רוח</h3>
-          <div id="compass" class="mbs-2 flex justify-center"></div>
-          <dl class="mbs-2 space-y-1" id="list-wind"></dl>
+
+        <article class="metric tone-hum" aria-labelledby="c-hum">
+          <div class="flex items-center gap-3"><span class="chip" data-icon="hum"></span><h3 id="c-hum" class="text-lg font-bold">לחות</h3></div>
+          <div class="mbs-3 flex items-center gap-4">
+            <div id="hum-gauge" class="shrink-0"></div>
+            <dl class="grow space-y-1" id="list-hum"></dl>
+          </div>
         </article>
-        <article class="card" aria-labelledby="c-bar">
-          <h3 id="c-bar" class="text-lg font-bold">לחץ ולחות</h3>
-          <dl class="mbs-2 space-y-1" id="list-bar"></dl>
+
+        <article class="metric tone-wind" aria-labelledby="c-wind">
+          <div class="flex items-center gap-3"><span class="chip" data-icon="wind"></span><h3 id="c-wind" class="text-lg font-bold">רוח</h3></div>
+          <div class="mbs-3 flex items-center gap-4">
+            <div id="compass" class="shrink-0"></div>
+            <dl class="grow space-y-1" id="list-wind"></dl>
+          </div>
         </article>
-        <article class="card" aria-labelledby="c-sun">
-          <h3 id="c-sun" class="text-lg font-bold">קרינה ו-UV</h3>
-          <dl class="mbs-2 space-y-1" id="list-sun"></dl>
+
+        <article class="metric tone-bar" aria-labelledby="c-bar">
+          <div class="flex items-center gap-3"><span class="chip" data-icon="bar"></span><h3 id="c-bar" class="text-lg font-bold">לחץ ברומטרי</h3></div>
+          <p class="mbs-3 num font-display text-4xl font-bold" id="bar-big">--</p>
+          <p class="mbs-1 flex items-center gap-2 font-medium" id="bar-trend"></p>
+        </article>
+
+        <article class="metric tone-sun" aria-labelledby="c-sun">
+          <div class="flex items-center gap-3"><span class="chip" data-icon="sun"></span><h3 id="c-sun" class="text-lg font-bold">שמש ו-UV</h3></div>
+          <dl class="mbs-3 space-y-1" id="list-sun"></dl>
+          <div id="uv-scale" class="mbs-3"></div>
+        </article>
+
+        <article class="metric tone-rain" aria-labelledby="c-feel">
+          <div class="flex items-center gap-3"><span class="chip" data-icon="temp"></span><h3 id="c-feel" class="text-lg font-bold">תחושה</h3></div>
+          <dl class="mbs-3 space-y-1" id="list-feel"></dl>
         </article>
       </div>
     </section>
 
     <!-- ===== גשם ===== -->
-    <section id="rain" aria-labelledby="rain-title" class="mx-auto max-w-6xl px-4 pbe-8">
-      <h2 id="rain-title" class="mbe-4 text-2xl font-bold">גשם</h2>
-      <ul class="grid grid-cols-2 gap-4 md:grid-cols-5" id="rain-list"></ul>
+    <section id="rain" aria-labelledby="rain-title" class="mx-auto max-w-6xl px-4 pbe-10">
+      <div class="rounded-[1.75rem] p-6 text-white shadow-xl md:p-8" style="background:linear-gradient(135deg,#075985,#1d4ed8 60%,#4338ca)">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <h2 id="rain-title" class="text-3xl font-bold">גשם</h2>
+          <p class="text-sm text-white/90">השנה ההידרולוגית מתחילה ב-1 באוקטובר</p>
+        </div>
+        <ul class="mbs-5 grid grid-cols-2 gap-3 md:grid-cols-5" id="rain-list"></ul>
+      </div>
     </section>
 
     <!-- ===== גרפים ===== -->
-    <section id="graphs" aria-labelledby="graphs-title" class="mx-auto max-w-6xl px-4 pbe-12">
-      <h2 id="graphs-title" class="mbe-1 text-2xl font-bold">24 השעות האחרונות</h2>
-      <p class="mbe-4 text-ink-muted">אפשר לרחף עם העכבר, או לבחור גרף ולנווט בחצים במקלדת.</p>
-      <p id="no-history" class="card mbe-4 hidden">אין נתוני היסטוריה מהתחנה (נדרש מנוי WeatherLink Pro לנתוני ארכיון ב-API).</p>
+    <section id="graphs" aria-labelledby="graphs-title" class="mx-auto max-w-6xl px-4 pbe-10">
+      <h2 id="graphs-title" class="text-3xl font-bold">24 השעות האחרונות</h2>
+      <p class="mbs-1 mbe-5 text-ink-muted">אפשר לרחף עם העכבר, או לבחור גרף ולנווט בחצים במקלדת.</p>
+      <p id="no-history" class="card mbe-4" hidden>אין נתוני היסטוריה מהתחנה (נדרש מנוי WeatherLink Pro לנתוני ארכיון ב-API).</p>
       <div class="grid gap-4 lg:grid-cols-2" id="charts"></div>
+    </section>
+
+    <!-- ===== מהפורום ===== -->
+    <section aria-labelledby="forum-teaser-title" class="mx-auto max-w-6xl px-4 pbe-14">
+      <div class="card overflow-hidden p-0">
+        <div class="flex flex-wrap items-center justify-between gap-3 p-6" style="background:linear-gradient(135deg,color-mix(in oklab,#7c3aed 14%,var(--surface)),color-mix(in oklab,#ec4899 10%,var(--surface)))">
+          <div class="flex items-center gap-3">
+            <span class="chip" style="--tone:#7c3aed" data-icon="chat"></span>
+            <div>
+              <h2 id="forum-teaser-title" class="text-2xl font-bold">מהפורום</h2>
+              <p class="text-ink-muted">דיווחים, תצפיות ושאלות מהקהילה</p>
+            </div>
+          </div>
+          <a href="/forum.html" class="btn btn-primary">לכל הדיונים</a>
+        </div>
+        <ul id="forum-latest" class="divide-y divide-line"></ul>
+      </div>
     </section>
   </main>
 
   <footer class="border-bs border-line bg-surface">
     <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-6 text-sm text-ink-muted">
-      <p>הנתונים מתחנת Davis פרטית דרך WeatherLink. התחזית אינה רשמית – לאזהרות יש לפנות לשירות המטאורולוגי.</p>
-      <p><a class="text-accent underline" href="/accessibility.html">הצהרת נגישות</a></p>
+      <p>הנתונים מתחנת Davis פרטית דרך WeatherLink. הנתונים אינם רשמיים – לאזהרות יש לפנות לשירות המטאורולוגי.</p>
+      <p class="flex gap-4"><a class="text-accent underline" href="/forum.html">פורום</a><a class="text-accent underline" href="/accessibility.html">הצהרת נגישות</a></p>
     </div>
   </footer>
 

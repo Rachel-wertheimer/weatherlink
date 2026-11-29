@@ -32,6 +32,7 @@ export default defineConfig(({ mode }) => {
         input: {
           main: resolve(import.meta.dirname, 'index.html'),
           accessibility: resolve(import.meta.dirname, 'accessibility.html'),
+          forum: resolve(import.meta.dirname, 'forum.html'),
         },
       },
     },
