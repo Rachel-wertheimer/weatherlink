@@ -1,0 +1,151 @@
+@import "tailwindcss";
+
+/* מצב כהה מבוסס מחלקה/תכונה על <html> (hebrew-tailwind-preset: @custom-variant) */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ===== hebrew-tailwind-preset: גופנים, סקאלת טקסט וגובה שורה לעברית ===== */
+@theme {
+  --font-sans: 'Heebo', 'Assistant', 'Noto Sans Hebrew', Arial, sans-serif;
+  --font-hebrew: 'Heebo', 'Assistant', 'Noto Sans Hebrew', Arial, sans-serif;
+  --font-mono: 'Cousine', 'Fira Code', monospace;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.25rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.875rem;
+  --text-4xl: 2.25rem;
+
+  --leading-hebrew: 1.7;
+  --leading-hebrew-tight: 1.4;
+  --leading-hebrew-relaxed: 1.9;
+
+  /* ===== israeli-ui-design-system: טוקנים סמנטיים (פרימיטיב → תפקיד) ===== */
+  --color-primary-50: #eff6ff;
+  --color-primary-100: #dbeafe;
+  --color-primary-600: #2563eb;
+  --color-primary-700: #1d4ed8;
+  --color-primary-900: #0c2a4d;
+}
+
+/* טוקני תפקיד שמפנים למשתנים – חייב inline כדי שיתחלפו במצב כהה/ניגודיות */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+}
+
+/* ניגודיות מובטחת בטוקנים: ink על bg/surface ≥ 4.5:1, ink-muted ≥ 4.5:1 */
+:root {
+  color-scheme: light;
+  --bg: #f3f6fa;
+  --surface: #ffffff;
+  --ink: #111827;          /* 17.7:1 על לבן */
+  --ink-muted: #4b5563;    /* 7.6:1 על לבן */
+  --line: #dbe2ea;
+  --accent: #1d4ed8;       /* 6.7:1 על לבן – בטוח גם לטקסט קטן */
+  --hero-from: #0c2a4d;
+  --hero-to: #1d4ed8;
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --grid: #e5e7eb;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0b0f19;
+  --surface: #151b2b;
+  --ink: #e5e7eb;          /* 13.4:1 על surface */
+  --ink-muted: #a7b0c0;    /* 7.4:1 על surface */
+  --line: #2a3346;
+  --accent: #8ab4ff;
+  --hero-from: #050b17;
+  --hero-to: #12306b;
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --grid: #263042;
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply leading-hebrew;
+    word-spacing: 0.05em; /* ריווח מילים קל לעברית; אין letter-spacing על עברית */
+  }
+  /* בעברית ובמצב כהה הטקסט נראה דק יותר – משקל מעט גבוה */
+  :root[data-theme="dark"] body { font-weight: 450; }
+
+  /* מיקוד גלוי לכל רכיב אינטראקטיבי (WCAG 2.4.7) */
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+@layer components {
+  .skip-link {
+    position: absolute;
+    inset-inline-start: 1rem;
+    inset-block-start: -100px;
+    z-index: 100;
+    background: var(--surface);
+    color: var(--ink);
+    padding: 0.75rem 1.25rem;
+    border-radius: 0.5rem;
+    font-weight: 700;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.2);
+  }
+  .skip-link:focus { inset-block-start: 1rem; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    padding: 1.25rem;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+  .sr-only-focusable:not(:focus) {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+}
+
+/* ===== העדפות נגישות של המשתמש (כלי נוחות בלבד, משנה מחלקות על <html>) ===== */
+html.a11y-text-lg { font-size: 112.5%; }
+html.a11y-text-xl { font-size: 125%; }
+html.a11y-spacing body { line-height: 2; word-spacing: 0.16em; }
+html.a11y-links a { text-decoration: underline !important; }
+html.a11y-contrast, html.a11y-contrast[data-theme] {
+  --bg: #000; --surface: #000; --ink: #fff; --ink-muted: #fff; --line: #fff; --accent: #ffeb3b;
+  --hero-from: #000; --hero-to: #000; --series-1: #4fc3ff; --series-2: #ffeb3b; --grid: #666;
+}
+html.a11y-no-motion *, html.a11y-no-motion *::before, html.a11y-no-motion *::after {
+  animation: none !important; transition: none !important; scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ===== גרפים ===== */
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart .tip {
+  position: absolute; pointer-events: none; z-index: 5;
+  background: var(--surface); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 0.5rem;
+  padding: 0.35rem 0.6rem; font-size: var(--text-sm); white-space: nowrap;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.15);
+  transform: translate(-50%, calc(-100% - 12px));
+}
+
+@media print {
+  .no-print { display: none !important; }
+  .card { break-inside: avoid; }
+}

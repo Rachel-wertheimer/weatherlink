@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>הצהרת נגישות – מזג האוויר עכשיו</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var p = JSON.parse(localStorage.getItem('a11y-prefs') || '{}');
+        var t = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = t;
+        Object.keys(p).forEach(function (k) { if (p[k]) document.documentElement.classList.add(k); });
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body class="min-h-screen bg-bg text-ink">
+  <a href="#main-content" class="skip-link">דלג לתוכן הראשי</a>
+  <header class="border-be border-line bg-surface">
+    <nav aria-label="ניווט ראשי" class="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
+      <a href="/" class="text-xl font-extrabold">מזג האוויר <span class="text-accent">עכשיו</span></a>
+      <a href="/" class="text-accent underline">חזרה לדף הראשי</a>
+    </nav>
+  </header>
+
+  <main id="main-content" tabindex="-1" class="mx-auto max-w-3xl px-4 py-10">
+    <!-- טיוטה: יש להעביר לבדיקת מורשה נגישות שירות לפני פרסום -->
+    <article class="card space-y-4 leading-hebrew-relaxed">
+      <h1 class="text-3xl font-bold leading-hebrew-tight">הצהרת נגישות</h1>
+
+      <p>אנו מחויבים להנגשת האתר לאנשים עם מוגבלויות, בהתאם לתקנות שוויון זכויות לאנשים עם מוגבלות
+        (התאמות נגישות לשירות), התשע"ג-2013, ולתקן הישראלי ת"י 5568 (המבוסס על WCAG 2.0) ברמה AA.</p>
+
+      <h2 class="text-2xl font-bold">אמצעי הנגישות באתר</h2>
+      <ul class="list-disc space-y-1 ps-6">
+        <li>האתר בנוי בעברית, בכיוון מימין לשמאל, עם הגדרת שפה (lang="he") וכיוון (dir="rtl").</li>
+        <li>ניווט מלא במקלדת, כולל קישור "דלג לתוכן הראשי" ומיקוד גלוי לכל רכיב.</li>
+        <li>מבנה כותרות היררכי ואזורי ניווט מסומנים (header, nav, main, footer).</li>
+        <li>ניגודיות צבעים של 4.5:1 לפחות לטקסט רגיל, ומצב כהה.</li>
+        <li>כל גרף כולל תיאור טקסטואלי, ניווט בחצים במקלדת ותצוגת טבלה חלופית.</li>
+        <li>תפריט העדפות תצוגה (Alt+A): הגדלת טקסט, ניגודיות גבוהה, ריווח, הדגשת קישורים ועצירת אנימציות.
+          התפריט הוא כלי נוחות בלבד ואינו מחליף את הנגשת האתר עצמו.</li>
+        <li>האתר מכבד את הגדרת המערכת "הפחתת תנועה".</li>
+      </ul>
+
+      <h2 class="text-2xl font-bold">מגבלות נגישות ידועות</h2>
+      <ul class="list-disc space-y-1 ps-6">
+        <li>[לעדכן לאחר בדיקה ידנית עם קוראי מסך – NVDA, VoiceOver, TalkBack. אם אין מגבלות ידועות, יש לציין זאת במפורש.]</li>
+      </ul>
+
+      <h2 class="text-2xl font-bold">דיווח על בעיית נגישות או בקשת הנגשה</h2>
+      <p>נתקלתם ברכיב לא נגיש? נשמח לשמוע ולתקן. אפשר לפנות באחת מהדרכים:</p>
+      <ul class="list-disc space-y-1 ps-6">
+        <li>דוא"ל: <a class="text-accent underline" href="mailto:negishut@example.co.il" dir="ltr">negishut@example.co.il</a> [לעדכן]</li>
+        <li>טלפון: <a class="text-accent underline" href="tel:+97230000000" dir="ltr">03-000-0000</a> [לעדכן]</li>
+      </ul>
+      <p>בפנייה כדאי לציין את הדף, תיאור הבעיה והטכנולוגיה המסייעת שבה השתמשתם. נטפל בפנייה בהקדם.</p>
+
+      <h2 class="text-2xl font-bold">הסדרי נגישות בשירות</h2>
+      <p>האתר מספק מידע בלבד ואין לו סניפים או שירות פרונטלי. [לעדכן אם רלוונטי.]</p>
+
+      <p class="text-ink-muted">תאריך עדכון ההצהרה: 29.11.2026</p>
+    </article>
+  </main>
+
+  <footer class="border-bs border-line bg-surface">
+    <p class="mx-auto max-w-3xl px-4 py-6 text-sm text-ink-muted">© מזג האוויר עכשיו</p>
+  </footer>
+  <div id="a11y-root"></div>
+  <script type="module" src="/src/a11y-page.js"></script>
+</body>
+</html>
