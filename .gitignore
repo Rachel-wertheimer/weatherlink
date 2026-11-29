@@ -3,3 +3,6 @@ dist
 .env
 .env.local
 .vercel
+
+# נתוני הפורום המקומיים (Excel) – תוכן גולשים, לא נשמר בגיט
+data/

@@ -1,6 +1,6 @@
 import { initShell } from '../shell.js';
 import { icons } from '../icons.js';
-import { api, mode, CATEGORIES, catById } from './api.js';
+import { api, getMode, CATEGORIES, catById } from './api.js';
 
 const $ = (id) => document.getElementById(id);
 const view = $('view');
@@ -366,7 +366,12 @@ function route() {
 }
 
 initShell();
-$('mode-badge').hidden = mode !== 'demo';
+getMode().then(({ mode, file }) => {
+  const b = $('mode-badge');
+  if (mode === 'demo') b.textContent = 'מצב דמו – ההודעות נשמרות רק בדפדפן שלך';
+  else if (mode === 'excel') b.textContent = `שמירה מקומית לקובץ Excel: ${file}`;
+  b.hidden = mode === 'sheets';
+});
 initNewThreadDialog();
 window.addEventListener('hashchange', route);
 route();

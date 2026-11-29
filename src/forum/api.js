@@ -1,10 +1,11 @@
 // שכבת נתונים לפורום. אותו ממשק לשני מקורות:
 //  1. Google Sheets – דרך Web App של Google Apps Script (VITE_FORUM_URL)
 //  2. מצב דמו – localStorage בדפדפן, כשאין כתובת מוגדרת
+//  3. שרת מקומי – api/forum.js ששומר לקובץ Excel (data/forum.xlsx) בהרצה מקומית
+// סדר הבחירה: Google Sheets אם הוגדר, אחרת שרת Excel אם זמין, אחרת דמו.
 // כל התשובות בפורמט: { items, total, page, pages } / { thread, posts, ... } / { ok, id } / { error }
 
 const SHEETS_URL = import.meta.env.VITE_FORUM_URL || '';
-export const mode = SHEETS_URL ? 'sheets' : 'demo';
 export const PAGE_SIZE = 15;
 export const REPLY_PAGE_SIZE = 20;
 
@@ -26,9 +27,9 @@ export function clientId() {
   return id;
 }
 
-// ===== Google Sheets (Apps Script Web App) =====
-async function sheetsGet(params) {
-  const u = new URL(SHEETS_URL);
+// ===== Google Sheets (Apps Script Web App) / שרת Excel מקומי – אותו פרוטוקול =====
+async function remoteGet(base, params) {
+  const u = new URL(base, location.origin);
   for (const [k, v] of Object.entries(params)) if (v != null && v !== '') u.searchParams.set(k, v);
   const r = await fetch(u, { redirect: 'follow' });
   if (!r.ok) throw new Error('השרת לא זמין כרגע');
@@ -36,9 +37,9 @@ async function sheetsGet(params) {
   if (j.error) throw new Error(j.error);
   return j;
 }
-async function sheetsPost(body) {
+async function remotePost(base, body) {
   // text/plain כדי להימנע מבקשת preflight של CORS (Apps Script לא תומך ב-OPTIONS)
-  const r = await fetch(SHEETS_URL, {
+  const r = await fetch(base, {
     method: 'POST',
     redirect: 'follow',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -137,12 +138,33 @@ const demo = {
   async report() { return delay({ ok: true }); },
 };
 
-const sheets = {
-  listThreads: (p) => sheetsGet({ action: 'threads', ...p }),
-  getThread: (p) => sheetsGet({ action: 'thread', ...p }),
-  createThread: (d) => { const e = validate(d, true); if (e) return Promise.reject(new Error(e)); return sheetsPost({ action: 'newThread', ...d }); },
-  reply: (d) => { const e = validate(d, false); if (e) return Promise.reject(new Error(e)); return sheetsPost({ action: 'reply', ...d }); },
-  report: (d) => sheetsPost({ action: 'report', ...d }),
-};
+const remote = (base) => ({
+  listThreads: (p) => remoteGet(base, { action: 'threads', ...p }),
+  getThread: (p) => remoteGet(base, { action: 'thread', ...p }),
+  createThread: (d) => { const e = validate(d, true); if (e) return Promise.reject(new Error(e)); return remotePost(base, { action: 'newThread', ...d }); },
+  reply: (d) => { const e = validate(d, false); if (e) return Promise.reject(new Error(e)); return remotePost(base, { action: 'reply', ...d }); },
+  report: (d) => remotePost(base, { action: 'report', ...d }),
+});
 
-export const api = mode === 'sheets' ? sheets : demo;
+// בחירת מקור הנתונים פעם אחת
+let backend = demo;
+let mode = 'demo';
+let storageFile = '';
+const ready = (async () => {
+  if (SHEETS_URL) { backend = remote(SHEETS_URL); mode = 'sheets'; return; }
+  try {
+    const j = await (await fetch('/api/forum?action=ping', { cache: 'no-store' })).json();
+    if (j.ok) { backend = remote('/api/forum'); mode = 'excel'; storageFile = j.file; }
+  } catch { /* אין שרת – נשארים בדמו */ }
+})();
+
+/** 'sheets' | 'excel' | 'demo' */
+export async function getMode() { await ready; return { mode, file: storageFile }; }
+
+export const api = {
+  listThreads: async (p) => (await ready, backend.listThreads(p)),
+  getThread: async (p) => (await ready, backend.getThread(p)),
+  createThread: async (d) => (await ready, backend.createThread(d)),
+  reply: async (d) => (await ready, backend.reply(d)),
+  report: async (d) => (await ready, backend.report(d)),
+};
