@@ -22,7 +22,7 @@ function underCap() {
  */
 export async function sendReportEmail(r) {
   const key = process.env.RESEND_API_KEY;
-  const to = process.env.REPORT_EMAIL;
+  const to = process.env.REPORT_EMAIL?.trim().toLowerCase();
   if (!key || !to) return { skipped: 'no RESEND_API_KEY / REPORT_EMAIL' };
   if (!underCap()) return { skipped: 'hourly cap' };
 
