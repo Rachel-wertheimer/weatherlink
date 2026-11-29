@@ -55,7 +55,7 @@ function setUser(u) {
 // ===== כותרת וניווט =====
 const NAV = [
   { id: 'home', href: '/', label: 'עכשיו' },
-  { id: 'forecast', href: '/#forecast', label: 'תחזית' },
+  { id: 'forecast', href: '/#week', label: 'השבוע' },
   { id: 'history', href: '/history.html', label: 'היסטוריה' },
   { id: 'forum', href: '/forum.html', label: 'פורום' },
 ];

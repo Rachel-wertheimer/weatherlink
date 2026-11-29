@@ -275,3 +275,99 @@ dialog.modal::backdrop { background: rgb(15 23 42 / .55); backdrop-filter: blur(
   .no-print { display: none !important; }
   .card, .metric { break-inside: avoid; box-shadow: none; }
 }
+
+/* ======================================================================
+   עמוד הבית החדש: "היום" במסך מלא → גוללים → "השבוע הקרוב"
+   ====================================================================== */
+
+/* ---------- Hero במסך מלא עם נוף ---------- */
+.hero-full { min-height: calc(100svh - 4rem); display: flex; flex-direction: column; }
+.hero-full > .hero-body { flex: 1; display: flex; flex-direction: column; justify-content: center; padding-block-end: 9rem; }
+.landscape { position: absolute; inset-inline: 0; inset-block-end: 0; width: 100%; height: 9rem; z-index: -1; pointer-events: none; }
+@media (min-width: 768px) { .landscape { height: 11rem; } }
+
+/* צבעי הנוף לפי מצב השמיים */
+.sky { --hill-back: #34d399; --hill-front: #10b981; --tree: #047857; --trunk: #78350f; --house: #fef3c7; --roof: #f97316; --door: #92400e; --window: #93c5fd; }
+.sky[data-sky="dawn"]  { --hill-back: #a78bfa; --hill-front: #7c3aed; --tree: #4c1d95; --house: #fde68a; --roof: #db2777; --window: #fde047; }
+.sky[data-sky="dusk"]  { --hill-back: #7c3aed; --hill-front: #5b21b6; --tree: #2e1065; --house: #fbcfe8; --roof: #be185d; --window: #fde047; }
+.sky[data-sky="night"] { --hill-back: #1e293b; --hill-front: #0f172a; --tree: #020617; --trunk: #1e293b; --house: #334155; --roof: #1e1b4b; --door: #0f172a; --window: #fde047; }
+.sky[data-sky="rain"]  { --hill-back: #475569; --hill-front: #334155; --tree: #1e293b; --house: #cbd5e1; --roof: #64748b; --window: #93c5fd; }
+
+/* עננים שמרחפים ברקע */
+@keyframes float-x { from { transform: translateX(0); } to { transform: translateX(-120vw); } }
+.bg-cloud { position: absolute; z-index: -1; pointer-events: none; opacity: .16; fill: #fff; animation: float-x linear infinite; }
+
+/* זוהר שמש/ירח מאחורי הדמות */
+.glow { position: absolute; inset: 8%; border-radius: 999px; filter: blur(30px); opacity: .55; z-index: -1; }
+
+/* ---------- בועת דיבור של הדמות ---------- */
+.bubble {
+  position: relative; background: #fff; color: #0f172a; border-radius: 1.5rem; padding: 0.9rem 1.15rem;
+  box-shadow: 0 14px 34px -12px rgb(15 23 42 / .45); font-weight: 500; line-height: 1.6; max-width: 22rem;
+}
+.bubble::after {
+  content: ""; position: absolute; inset-block-end: -10px; left: 50%; translate: -50% 0;
+  border: 11px solid transparent; border-block-start-color: #fff; border-block-end: 0;
+}
+html.a11y-contrast .bubble { background: #000; color: #fff; border: 2px solid #fff; }
+
+/* ---------- רצועת השעות הקרובות ---------- */
+.hours { display: flex; gap: .6rem; overflow-x: auto; padding: .25rem .1rem 1rem; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.hour-pill {
+  flex: 0 0 auto; scroll-snap-align: start; width: 4.6rem; text-align: center; border-radius: 1.4rem; padding: .7rem .3rem;
+  background: rgb(255 255 255 / .14); border: 1px solid rgb(255 255 255 / .25); backdrop-filter: blur(8px);
+}
+.hour-pill.is-now { background: rgb(255 255 255 / .32); border-color: rgb(255 255 255 / .6); }
+.hour-pill .art { width: 2.6rem; height: 2.6rem; margin: .2rem auto; }
+
+/* ---------- רמז גלילה ---------- */
+@keyframes nudge { 0%,100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+.scroll-cue {
+  /* מרכוז סימטרי – left פיזי בכוונה (inline-start היה מזיז ב-RTL) */
+  position: absolute; inset-block-end: 1.25rem; left: 50%; translate: -50% 0; z-index: 2; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: .5rem; border-radius: 999px; padding: .6rem 1.2rem;
+  background: rgb(15 23 42 / .72); color: #fff; font-weight: 700; backdrop-filter: blur(6px);
+}
+.scroll-cue svg { width: 1.2rem; height: 1.2rem; animation: nudge 1.6s ease-in-out infinite; }
+
+/* ---------- כרטיסי השבוע ---------- */
+.day-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 1.75rem; box-shadow: var(--shadow);
+  overflow: hidden; transition: transform .2s ease, box-shadow .2s ease;
+}
+.day-card:hover { transform: translateY(-3px); }
+.day-card.is-today { border: 2px solid color-mix(in oklab, var(--accent) 55%, var(--line)); }
+.day-head {
+  width: 100%; display: grid; align-items: center; gap: .75rem 1rem; padding: 1rem 1.25rem; text-align: start;
+  grid-template-columns: 4.5rem 1fr auto;
+  grid-template-areas: "art name chev" "art range range";
+}
+@media (min-width: 768px) {
+  .day-head { grid-template-columns: 9rem 4.5rem minmax(8rem, 1fr) 15rem 2rem; grid-template-areas: "name art desc range chev"; }
+}
+.day-head .d-name { grid-area: name; } .day-head .d-art { grid-area: art; width: 4.5rem; height: 4.5rem; }
+.day-head .d-desc { grid-area: desc; display: none; } @media (min-width: 768px) { .day-head .d-desc { display: block; } }
+.day-head .d-range { grid-area: range; } .day-head .d-chev { grid-area: chev; width: 1.5rem; height: 1.5rem; transition: rotate .2s; color: var(--ink-muted); }
+.day-head[aria-expanded="true"] .d-chev { rotate: 180deg; }
+.art-tile { border-radius: 1.25rem; padding: .25rem; background: linear-gradient(135deg, #1e3a8a, #4338ca); }
+.art-tile.k-sun { background: linear-gradient(135deg, #38bdf8, #2563eb); }
+.art-tile.k-cloud { background: linear-gradient(135deg, #60a5fa, #4f46e5); }
+.art-tile.k-overcast { background: linear-gradient(135deg, #94a3b8, #475569); }
+.art-tile.k-rain { background: linear-gradient(135deg, #3b82f6, #1e3a8a); }
+.art-tile.k-storm { background: linear-gradient(135deg, #475569, #1e1b4b); }
+.art-tile.k-moon { background: linear-gradient(135deg, #312e81, #020617); }
+
+/* פס טווח טמפרטורות (כמו באפליקציות מזג אוויר): קר בצד ההתחלה, חם בסוף */
+.range { display: flex; align-items: center; gap: .6rem; }
+.range-track { position: relative; flex: 1; height: .55rem; border-radius: 999px; background: color-mix(in oklab, var(--ink) 10%, transparent); }
+.range-fill { position: absolute; inset-block: 0; border-radius: 999px; background: linear-gradient(to left, #38bdf8, #a78bfa, #fb923c, #ef4444); }
+
+.day-hours { border-block-start: 1px dashed var(--line); padding: 1rem 1.25rem 1.25rem; }
+.mini-hours { display: flex; gap: .5rem; overflow-x: auto; padding-block-end: .25rem; }
+.mini-hour { flex: 0 0 auto; width: 4.2rem; text-align: center; border-radius: 1rem; padding: .5rem .25rem; background: var(--surface-2); }
+.mini-hour .art { width: 2.2rem; height: 2.2rem; margin: .15rem auto; border-radius: .75rem; padding: .1rem; }
+
+/* ---------- הופעה בגלילה (רק כש-JS פעיל ובלי הפחתת תנועה) ---------- */
+.js-reveal .reveal { opacity: 0; transform: translateY(28px) scale(.98); transition: opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+.js-reveal .reveal.in { opacity: 1; transform: none; }
+html.a11y-no-motion .reveal { opacity: 1 !important; transform: none !important; }

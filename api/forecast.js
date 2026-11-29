@@ -12,7 +12,7 @@ export default async function handler(req, res) {
   } catch (err) { out.error = String(err.message || err); }
   try {
     const ims = await getIms();
-    out.ims = { location: ims.location, days: ims.days, warnings: ims.warnings, credit: ims.credit };
+    out.ims = { location: ims.location, days: ims.days, next24: ims.next24, warnings: ims.warnings, credit: ims.credit };
   } catch (err) { out.imsError = String(err.message || err); }
   res.setHeader('Cache-Control', 'no-cache');
   return res.status(200).json(out);

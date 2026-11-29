@@ -103,6 +103,10 @@ export async function getIms(lid) {
     date, code: String(d.daily?.weather_code || ''), desc: desc(d.daily?.weather_code), icon: kindOf(d.daily?.weather_code),
     min: num(d.daily?.minimum_temperature), max: num(d.daily?.maximum_temperature), uvMax: num(d.daily?.maximum_uvi),
     text: String(d.country?.description || '').trim(),
+    // תחזית שעתית ליום (כל 3 שעות) – לפתיחת כרטיס היום
+    hours: Object.values(d.hourly || {})
+      .filter((h) => Number(h.hour) % 3 === 0)
+      .map((h) => ({ hour: Number(h.hour), temp: num(h.temperature), kind: kindOf(h.weather_code), desc: desc(h.weather_code), rainChance: num(h.rain_chance), wind: num(h.wind_speed) })),
   }));
 
   // תחזית שעתית ל-24 השעות הקרובות
@@ -111,6 +115,7 @@ export async function getIms(lid) {
     .map((h) => ({
       t: localTs(h.forecast_time), temp: num(h.precise_temperature) ?? num(h.temperature), hum: num(h.relative_humidity),
       wind: num(h.wind_speed), gust: num(h.gust_speed), rain: num(h.rain), rainChance: num(h.rain_chance), code: h.weather_code,
+      kind: kindOf(h.weather_code), desc: desc(h.weather_code),
     }))
     .filter((h) => h.t >= now - 3600e3 && h.t <= now + 24 * 3600e3)
     .sort((a, b) => a.t - b.t);

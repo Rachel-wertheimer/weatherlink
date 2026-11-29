@@ -5,7 +5,7 @@ const nf = (digits) => new Intl.NumberFormat('he-IL', { minimumFractionDigits: d
 const NF0 = nf(0), NF1 = nf(1);
 
 export const n = (v, d = 1) => (v == null || Number.isNaN(v) ? '—' : (d === 0 ? NF0 : d === 1 ? NF1 : nf(d)).format(v));
-export const deg = (v) => (v == null ? '—' : `${n(v)}°`);
+export const deg = (v, digits = 1) => (v == null ? '—' : `⁦${n(v, digits)}°⁩`);
 export const kmh = (v) => (v == null ? '—' : `${n(v, 0)} קמ״ש`);
 export const mm = (v) => (v == null ? '—' : `${n(v)} מ״מ`);
 export const hpa = (v) => (v == null ? '—' : `${n(v)} hPa`);
